@@ -1,0 +1,108 @@
+{
+  "checks": [
+    {
+      "canvas": [
+        1670,
+        941
+      ],
+      "viewport": [
+        1670,
+        941
+      ],
+      "scroll": [
+        1670,
+        941
+      ],
+      "webgl2": true,
+      "visibleText": "",
+      "images": 0
+    },
+    {
+      "canvas": [
+        1920,
+        1080
+      ],
+      "viewport": [
+        1920,
+        1080
+      ],
+      "scroll": [
+        1920,
+        1080
+      ],
+      "webgl2": true,
+      "visibleText": "",
+      "images": 0
+    },
+    {
+      "canvas": [
+        1440,
+        900
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "scroll": [
+        1440,
+        900
+      ],
+      "webgl2": true,
+      "visibleText": "",
+      "images": 0
+    },
+    {
+      "canvas": [
+        1280,
+        720
+      ],
+      "viewport": [
+        1280,
+        720
+      ],
+      "scroll": [
+        1280,
+        720
+      ],
+      "webgl2": true,
+      "visibleText": "",
+      "images": 0
+    },
+    {
+      "canvas": [
+        800,
+        600
+      ],
+      "viewport": [
+        800,
+        600
+      ],
+      "scroll": [
+        800,
+        600
+      ],
+      "webgl2": true,
+      "visibleText": "",
+      "images": 0
+    },
+    {
+      "canvas": [
+        390,
+        844
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "scroll": [
+        390,
+        844
+      ],
+      "webgl2": true,
+      "visibleText": "",
+      "images": 0
+    }
+  ],
+  "cameraLocked": true,
+  "browserErrors": []
+}

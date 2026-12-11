@@ -1,0 +1,8 @@
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+.DS_Store
+__pycache__/
+
+# Playwright raw recordings; retain the named verification video.
+verification/**/page@*.webm
