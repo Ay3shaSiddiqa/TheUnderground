@@ -4,6 +4,6 @@ export const sceneConfig = {
   cameraZ: 100,
   near: 0.1,
   far: 1000,
-  // Only the two stepped flies animate; no per-frame React state updates.
+  // Character rigs and the two stepped flies animate without per-frame React state updates.
   frameLoop: 'always' as const,
 }

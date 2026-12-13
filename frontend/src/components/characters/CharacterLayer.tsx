@@ -4,17 +4,31 @@ import { imageToWorld } from '../../scenes/bunker/bunkerAnchors'
 import { useArtworkTexture } from '../../hooks/useArtworkTexture'
 import { CharacterSprite } from './CharacterSprite'
 import type { SpriteSection } from './CharacterSprite'
-export function CharacterLayer({ character, dimensions, order, section, suffix = 'body' }: {
-  character: CharacterDefinition; dimensions: ImageDimensions; order: number; section?: SpriteSection; suffix?: string
+import type { CharacterVisualState } from '../../types/character.types'
+import { ExhaustionAnimation } from '../../animations/exhaustion/ExhaustionAnimation'
+import { SweatEffect } from '../../animations/exhaustion/SweatEffect'
+export function CharacterLayer({ character, dimensions, order, section, suffix = 'body', visualState = 'IDLE_SITTING' }: {
+  character: CharacterDefinition; dimensions: ImageDimensions; order: number; section?: SpriteSection; suffix?: string; visualState?: CharacterVisualState
 }) {
-  const texture = useArtworkTexture(character.assets.idle_sitting)
+  const exhausted = visualState === 'DEHYDRATED_EXHAUSTED'
+  // These slumped poses tuck under the table edge. Keep world placement (and idle
+  // ordering) unchanged; only the exhausted body/sweat draw before the table mask.
+  const renderOrder = exhausted && character.exhausted.occludedByTable ? 15 : order
+  // Resolve both maps on initial mount: state switches cannot suspend the scene or flies.
+  const idleTexture = useArtworkTexture(character.assets.idle_sitting)
+  const exhaustedTexture = useArtworkTexture(character.exhausted.asset)
+  const texture = exhausted ? exhaustedTexture : idleTexture
   const image = texture.image as HTMLImageElement
   const height = character.height * dimensions.height
   const width = height * image.naturalWidth / image.naturalHeight
   const anchor = imageToWorld({ u: character.seat.u + character.offset.u, v: character.seat.v + character.offset.v }, dimensions, order / 10)
-  return <group name={suffix === 'body' ? character.id : `${character.id}-${suffix}`} userData={{ characterId: character.id, state: 'idle_sitting' }}
-    position={[anchor[0]+(.5-character.pivot.u)*width, anchor[1]+(character.pivot.v-.5)*height, anchor[2]]}>
-    {character.lowerBody && !section ? <>
+  const pivot = exhausted ? character.exhausted.pivot : character.pivot
+  return <group name={suffix === 'body' ? character.id : `${character.id}-${suffix}`} userData={{ characterId: character.id, characterName: character.name, state: visualState }}
+    position={[anchor[0]+(.5-pivot.u)*width, anchor[1]+(pivot.v-.5)*height, anchor[2]]}>
+    {exhausted ? <>
+      <ExhaustionAnimation character={character} texture={texture} width={width} height={height} section={section} order={renderOrder} />
+      {(character.name !== 'riya' || section) && <SweatEffect character={character} width={width} height={height} order={renderOrder} />}
+    </> : character.lowerBody && !section ? <>
       <CharacterSprite texture={texture} width={width} height={height} renderOrder={order}
         section={{ u0: 0, v0: 0, u1: 1, v1: character.lowerBody.splitV }} />
       <CharacterSprite texture={texture} width={width} height={height} renderOrder={order}

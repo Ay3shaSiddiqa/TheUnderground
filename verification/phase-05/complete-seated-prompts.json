@@ -1,0 +1,15 @@
+{
+  "tool": "built-in image_gen",
+  "assets": [
+    {
+      "name": "ahsan",
+      "prompt": "Use case: identity-preserve. Use image 1 as edit target. Preserve his exact upper torso, face, hair, glasses, leaning head, arm pose and both hands at the same canvas positions as image 1. REPLACE the standing pelvis and legs with naturally SEATED pelvis, bent thighs and bent knees like image 2, mirrored to face LEFT. Whole figure one anatomically continuous seated person, no splice or horizontal seam. Seated buttock contact around canvas x=.74,y=.64. Upper hand gripping invisible paper on LEFT at x=.12,y=.52. Both brown boots fully visible near canvas y=.96. Charcoal shirt and olive cargo pants. Transparent 1024x1536 portrait canvas, no stool/table/map or other objects. Match existing artwork colors exactly, hand-drawn detailed black outlines. Genuine transparent background. No glows, shadows outside silhouette, furniture, text, insects or environmental pixels.",
+      "path": "frontend/public/assets/characters/ahsan/events/examining-map-seated.png"
+    },
+    {
+      "name": "hamza",
+      "prompt": "Use case: identity-preserve. Use image 1 as edit target. Keep the exact thoughtful face, dark curly hair, beige rolled-sleeve shirt, chin supported by one hand and other forearm resting on invisible tabletop. Change standing pose to a full natural SEATED pose with thighs horizontal and knees bent, as image 2. Strongly bend torso FORWARD from hips so elbows extend forward and DOWN toward a low invisible tabletop. Hips contact at canvas x=.52,y=.62; elbows/hands on invisible table near y=.70, head lowered near y=.35; feet near y=.96. Head must be well above elbows. Anatomically continuous shirt waist pelvis bent knees lower legs and two sneakers. No cropped/cut sections. Transparent 1024x1536 portrait canvas with blank alpha padding above if needed. No stool, table, map or other objects. Match existing artwork colors exactly, hand-drawn detailed black outlines. Genuine transparent background. No glows, shadows outside silhouette, furniture, text, insects or environmental pixels.",
+      "path": "frontend/public/assets/characters/hamza/events/examining-map-seated.png"
+    }
+  ]
+}

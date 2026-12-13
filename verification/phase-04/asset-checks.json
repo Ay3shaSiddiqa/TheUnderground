@@ -1,0 +1,54 @@
+{
+  "background_sha256": "66f8bae439bd9a585acc130edcd180575491c8432a682560303103150491e8d9",
+  "idle_and_event_environment_pixel_difference": 0,
+  "assets": {
+    "characters/hamza/events/bug-spray.png": {
+      "size": [
+        1024,
+        1536
+      ],
+      "transparent_fraction": 0.6512851715087891,
+      "max_border_alpha": 0
+    },
+    "characters/riya/events/bug-spray-grip.png": {
+      "size": [
+        1424,
+        1105
+      ],
+      "transparent_fraction": 0.6113586099954242,
+      "max_border_alpha": 96
+    },
+    "characters/riya/events/bug-spray.png": {
+      "size": [
+        1424,
+        1105
+      ],
+      "transparent_fraction": 0.5899829681224261,
+      "max_border_alpha": 1
+    },
+    "characters/ahsan/events/bug-spray.png": {
+      "size": [
+        1536,
+        1024
+      ],
+      "transparent_fraction": 0.5998242696126302,
+      "max_border_alpha": 2
+    },
+    "characters/areeba/events/bug-spray.png": {
+      "size": [
+        1024,
+        1536
+      ],
+      "transparent_fraction": 0.6284872690836588,
+      "max_border_alpha": 1
+    },
+    "creatures/mutant-cockroach.png": {
+      "size": [
+        1672,
+        941
+      ],
+      "transparent_fraction": 0.7820583060878938,
+      "max_border_alpha": 1
+    }
+  }
+}

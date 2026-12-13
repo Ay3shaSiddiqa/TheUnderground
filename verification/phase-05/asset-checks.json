@@ -1,0 +1,63 @@
+{
+  "background_sha256": "66f8bae439bd9a585acc130edcd180575491c8432a682560303103150491e8d9",
+  "environment_channel_difference": 0,
+  "restored_idle_channel_difference": 0,
+  "assets": {
+    "characters/hamza/events/examining-map-seated.png": {
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "fully_transparent_fraction": 0.6613299051920573,
+      "max_border_alpha": 1
+    },
+    "characters/hamza/events/examining-map.png": {
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "fully_transparent_fraction": 0.6593647003173828,
+      "max_border_alpha": 0
+    },
+    "characters/riya/events/examining-map.png": {
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "fully_transparent_fraction": 0.6398525238037109,
+      "max_border_alpha": 1
+    },
+    "characters/ahsan/events/examining-map-seated.png": {
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "fully_transparent_fraction": 0.5981909434000651,
+      "max_border_alpha": 1
+    },
+    "characters/ahsan/events/examining-map.png": {
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "fully_transparent_fraction": 0.6132036844889323,
+      "max_border_alpha": 0
+    },
+    "characters/areeba/events/examining-map.png": {
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "fully_transparent_fraction": 0.6268545786539713,
+      "max_border_alpha": 0
+    },
+    "items/unfolded-map.png": {
+      "dimensions": [
+        2172,
+        724
+      ],
+      "fully_transparent_fraction": 0.5765258233875645,
+      "max_border_alpha": 1
+    }
+  }
+}

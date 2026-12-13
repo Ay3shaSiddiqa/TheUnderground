@@ -1,0 +1,5 @@
+{
+  "tool": "built-in image_gen",
+  "prompt": "Edit target image 1: Riya's transparent kneeling character sprite. Image 2 is Ahsan reference for the shoulder grip only. Change ONLY Riya's arms and hands in image 1: instead of long straight arms reaching far to the left, bend both elbows and keep the forearms close to her chest. Both hands are palm-down resting/gripping hands on an invisible man's shoulders just in front and left of her chest. Natural relaxed curled fingers draped down a shoulder, NOT claw hands. Hands should be around normalized canvas x=.33,y=.34 and x=.43,y=.40, with continuous anatomically correct wrists, forearms and sleeves attached to her existing shoulders. Keep exact canvas dimensions and same face, frightened expression, curly hair, torso, kneeling legs, sneakers, clothing colors, scale and placement. Only Riya, no man, no objects, no shoulder prop or furniture. Genuine transparent background and padding. Full body. Hand-drawn ink illustration matching the input.",
+  "asset": "frontend/public/assets/characters/riya/events/bug-spray-grip.png"
+}

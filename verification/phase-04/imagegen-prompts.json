@@ -1,0 +1,31 @@
+{
+  "tool": "built-in image_gen",
+  "reference": "/Users/mac/Documents/60-Seconds/BugSpray.png",
+  "records": [
+    {
+      "name": "ahsan",
+      "prompt": "Use case: identity-preserve. Create a transparent game sprite for The Underground. Image 1 is exact identity, clothing colors, restrained warm palette and hand drawn ink texture reference. Image 2 is pose reference only, ignore red/orange lighting. Full body kneeling on one knee facing LEFT, body leaning forward, rectangular glasses clenched teeth fearful determined expression. Leftward extended arm holding exactly one red BUG SPRAY can with white nozzle pointing diagonally down LEFT, finger on nozzle. Other hand resting on raised knee. Charcoal overshirt olive cargos brown boots. No spray plume whatsoever. Wide landscape canvas. Preserve recognizable face, illustrated outlines and textures. Neutral established palette, no red/orange cast. Genuine transparent alpha outside silhouette. No background, furniture, stools, table, cabinet, flies, trails, particles, speech bubbles, text except BUG SPRAY on can. Reconstruct hidden anatomy only where necessary. Full subject with transparent padding.",
+      "asset": "frontend/public/assets/characters/ahsan/events/bug-spray.png"
+    },
+    {
+      "name": "riya",
+      "prompt": "Use case: identity-preserve. Create a transparent game sprite for The Underground. Image 1 is exact identity, clothing colors, restrained warm palette and hand drawn ink texture reference. Image 2 is pose reference only, ignore red/orange lighting. Full body kneeling facing LEFT, frightened wide eyes open mouth, curly hair blue grey shirt tan cargos. Both hands extended forward LEFT at shoulder height, fingers curled as if gripping the shoulders of an invisible crouching man in front of her. Only this woman, do not draw the man. Preserve recognizable face, illustrated outlines and textures. Neutral established palette, no red/orange cast. Genuine transparent alpha outside silhouette. No background, furniture, stools, table, cabinet, flies, trails, particles, speech bubbles, text except BUG SPRAY on can. Reconstruct hidden anatomy only where necessary. Full subject with transparent padding.",
+      "asset": "frontend/public/assets/characters/riya/events/bug-spray.png"
+    },
+    {
+      "name": "hamza",
+      "prompt": "Use case: identity-preserve. Create a transparent game sprite for The Underground. Image 1 is exact identity, clothing colors, restrained warm palette and hand drawn ink texture reference. Image 2 is pose reference only, ignore red/orange lighting. Full body seated facing slightly RIGHT, elbows resting on an invisible tabletop, chin supported by BOTH hands, bored amused expression. Beige rolled sleeves dark trousers sneakers. No furniture. Same portrait canvas and seat/feet locations as idle. Preserve recognizable face, illustrated outlines and textures. Neutral established palette, no red/orange cast. Genuine transparent alpha outside silhouette. No background, furniture, stools, table, cabinet, flies, trails, particles, speech bubbles, text except BUG SPRAY on can. Reconstruct hidden anatomy only where necessary. Full subject with transparent padding.",
+      "asset": "frontend/public/assets/characters/hamza/events/bug-spray.png"
+    },
+    {
+      "name": "areeba",
+      "prompt": "Use case: identity-preserve. Create a transparent game sprite for The Underground. Image 1 is exact identity, clothing colors, restrained warm palette and hand drawn ink texture reference. Image 2 is pose reference only, ignore red/orange lighting. Full body seated facing RIGHT (mirror direction of idle), one elbow on invisible tabletop, cheek supported by one hand, unimpressed expression. Long straight brown hair red hoop earrings dark red shirt dark trousers light sneakers. No furniture. Same portrait proportions as idle. Preserve recognizable face, illustrated outlines and textures. Neutral established palette, no red/orange cast. Genuine transparent alpha outside silhouette. No background, furniture, stools, table, cabinet, flies, trails, particles, speech bubbles, text except BUG SPRAY on can. Reconstruct hidden anatomy only where necessary. Full subject with transparent padding.",
+      "asset": "frontend/public/assets/characters/areeba/events/bug-spray.png"
+    },
+    {
+      "name": "cockroach",
+      "prompt": "Use case: identity-preserve. Create a transparent game sprite for The Underground. Image 1 is insect reference. ONLY the single mutant cockroach from the scene: dark brown segmented shell, black ink outlines, six legs, two long antennae, subtle green radioactive edge highlights. Facing RIGHT in three quarter side view. Full insect isolated, transparent background, no floor shadow, no spray. Landscape canvas. Preserve recognizable face, illustrated outlines and textures. Neutral established palette, no red/orange cast. Genuine transparent alpha outside silhouette. No background, furniture, stools, table, cabinet, flies, trails, particles, speech bubbles, text except BUG SPRAY on can. Reconstruct hidden anatomy only where necessary. Full subject with transparent padding.",
+      "asset": "frontend/public/assets/creatures/mutant-cockroach.png"
+    }
+  ]
+}
