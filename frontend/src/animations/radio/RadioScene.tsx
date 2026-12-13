@@ -1,0 +1,88 @@
+import { useFrame, useLoader } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import { Group, MathUtils, PlaneGeometry, TextureLoader } from 'three'
+import { CharacterSprite } from '../../components/characters/CharacterSprite'
+import { useArtworkTexture } from '../../hooks/useArtworkTexture'
+
+const assets = ['areeba','hamza','hamza-arms','ahsan','ahsan-arms','riya','riya-hands','case','needle','grip'] as const
+type Asset = typeof assets[number]
+const url = (name: Asset) => '/assets/radio/' + name + '.png'
+assets.forEach(name => useLoader.preload(TextureLoader, url(name)))
+
+// Positions are top left in the native bunker artwork, with one scale per pose.
+function Sprite({ name, x, y, scale, order }: {
+  name: Asset; x: number; y: number; scale: number; order: number
+}) {
+  const texture = useArtworkTexture(url(name))
+  const width = texture.image.naturalWidth * scale
+  const height = texture.image.naturalHeight * scale
+  return <group name={'radio-' + name} position={[x + width/2, -y - height/2, order/10]}>
+    <CharacterSprite texture={texture} width={width} height={height} renderOrder={order}/>
+  </group>
+}
+
+const areeba = { x: 228, y: 383, scale: .77 }
+const hamza = { x: 573, y: 422, scale: .625 }
+const ahsan = { x: 808, y: 410, scale: .625 }
+const riya = { x: 1027, y: 380, scale: .76 }
+const dialX = areeba.x + (531 - 80) * areeba.scale
+const dialY = areeba.y + 300 * areeba.scale
+const radio = { x: dialX - 231 * .389, y: dialY - 394 * .389, scale: .389 }
+
+function Tuning() {
+  const texture = useArtworkTexture(url('grip'))
+  const needle = useRef<Group>(null)
+  const rig = useMemo(() => {
+    // Fingers and dial are inked together. Rotate them rigidly about the spindle,
+    // feathering the rotation through the wrist to a fixed cuff.
+    const geometry = new PlaneGeometry(280,110,56,12)
+    geometry.translate(140-231,60-55,0)
+    const position = geometry.attributes.position
+    const rest = position.array.slice()
+    const weights = Array.from({length:position.count}, (_,i) =>
+      MathUtils.smoothstep(position.getX(i), -148, -52))
+    return { geometry, position, rest, weights }
+  },[])
+  useEffect(() => () => rig.geometry.dispose(),[rig])
+  useFrame(({clock}) => {
+    const phase = clock.elapsedTime * 1.7
+    const turn = Math.sin(phase + .22 * Math.sin(phase * 2))
+    const { position, rest, weights } = rig
+    for (let i = 0; i < position.count; i++) {
+      if (!weights[i]) continue
+      const angle = .135 * turn * weights[i]
+      const c = Math.cos(angle), s = Math.sin(angle)
+      const x = rest[i*3], y = rest[i*3+1]
+      position.setXY(i, c*x - s*y, s*x + c*y)
+    }
+    position.needsUpdate = true
+    if (needle.current) needle.current.position.x = -turn * 6
+  })
+  return <>
+    <group ref={needle} name="radio-frequency">
+      <Sprite name="needle" x={radio.x + 321*radio.scale} y={radio.y + 247*radio.scale} scale={radio.scale} order={36}/>
+    </group>
+    <mesh name="radio-tuning-hand" geometry={rig.geometry} position={[dialX,-dialY,4]} scale={areeba.scale} renderOrder={40}>
+      <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} alphaTest={.1}/>
+    </mesh>
+  </>
+}
+
+export function RadioScene() {
+  return <group name="radio-event" position={[-835,470.5,0]}>
+    {[[374,841,70],[677,809,87],[927,809,86],[1153,836,66],[589,648,98]].map(([x,y,r]) =>
+      <mesh key={x} position={[x,-y,1]} scale={[r,5,1]} renderOrder={y===648 ? 32 : 5}>
+        <circleGeometry args={[1,32]}/>
+        <meshBasicMaterial color="#291b13" opacity={.38} transparent depthWrite={false} toneMapped={false}/>
+      </mesh>)}
+    <Sprite name="hamza" {...hamza} order={10}/>
+    <Sprite name="ahsan" {...ahsan} order={10}/>
+    <Sprite name="areeba" {...areeba} order={15}/>
+    <Sprite name="riya" {...riya} order={15}/>
+    <Sprite name="hamza-arms" {...hamza} order={30}/>
+    <Sprite name="ahsan-arms" {...ahsan} order={30}/>
+    <Sprite name="riya-hands" {...riya} order={31}/>
+    <Sprite name="case" {...radio} order={35}/>
+    <Tuning/>
+  </group>
+}

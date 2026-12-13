@@ -6,8 +6,8 @@ import type { BunkerVisualState } from '../types/scene.types'
 import { exhaustionScenario } from '../mocks/exhaustionScenario'
 import type { MockCharacterStatus } from '../mocks/exhaustionScenario'
 const idleCharacters = () => exhaustionScenario.characters.map(c => ({ ...c, visualState: 'IDLE_SITTING' as CharacterVisualState }))
-let snapshot: { characters: MockCharacterStatus[]; paused: boolean; scene: BunkerVisualState; sprayActive: boolean; sprayLoop: boolean; sprayRevision: number } = { characters: idleCharacters(), paused: false, scene: import.meta.env.DEV ? 'USING_MAP' : 'IDLE_SITTING', sprayActive: false, sprayLoop: true, sprayRevision: 0 }
-let beforeMap: typeof snapshot | null = import.meta.env.DEV ? { ...snapshot, scene: 'IDLE_SITTING' } : null
+let snapshot: { characters: MockCharacterStatus[]; paused: boolean; scene: BunkerVisualState; sprayActive: boolean; sprayLoop: boolean; sprayRevision: number } = { characters: idleCharacters(), paused: false, scene: 'IDLE_SITTING', sprayActive: false, sprayLoop: true, sprayRevision: 0 }
+let beforeMap: typeof snapshot | null = null
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach(listener => listener())
 /** Mutable playback time is intentionally outside React's render state. */
@@ -23,6 +23,10 @@ export const characterStore = {
   applyScenario(characters: readonly MockCharacterStatus[]) {
     exhaustionPlayback.seconds = 0
     snapshot = { ...snapshot, scene: 'DEHYDRATED_EXHAUSTED', sprayActive: false, paused: false, characters: characters.map(c => ({ ...c })) }; emit()
+  },
+  showRadio() {
+    snapshot = { ...snapshot, scene: 'USING_RADIO', sprayActive: false }
+    emit()
   },
   showMap() {
     if(snapshot.scene !== 'USING_MAP') beforeMap = snapshot

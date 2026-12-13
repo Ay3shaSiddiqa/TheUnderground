@@ -1,3 +1,4 @@
+import { RadioScene } from '../../animations/radio/RadioScene'
 import { MapExaminationScene } from '../../animations/map/MapExaminationScene'
 import { BugSprayEvent } from '../../animations/bugSpray/BugSprayEvent'
 import { imageToWorld } from './bunkerAnchors'
@@ -15,7 +16,7 @@ characters.flatMap(c => [c.assets.idle_sitting, c.exhausted.asset]).forEach(url 
 export function BunkerCharacters({ dimensions }: { dimensions: ImageDimensions }) {
   const table = useArtworkTexture('/assets/environments/bunker/masks/table-foreground.png')
   const { characters: statuses, scene } = useCharacterState()
-  const event = scene === 'BUG_SPRAY' || scene === 'USING_MAP'
+  const event = scene === 'BUG_SPRAY' || scene === 'USING_MAP' || scene === 'USING_RADIO'
   const visualState = (name: typeof characters[number]['name']) => statuses.find(s => s.id === name)?.visualState ?? 'IDLE_SITTING'
   const riya = characters[2]
   const riyaExhausted = visualState('riya') === 'DEHYDRATED_EXHAUSTED'
@@ -23,6 +24,7 @@ export function BunkerCharacters({ dimensions }: { dimensions: ImageDimensions }
     <CharacterAnimationController />
     <BugSprayEvent dimensions={dimensions} />
     <MapExaminationScene dimensions={dimensions} />
+    {scene === 'USING_RADIO' && <RadioScene />}
     <group name="character-floor-contact-shadows" visible={!event}>
       {characters.flatMap(character => (character.contactShadows ?? []).map((point, index) =>
         <mesh key={`${character.id}-${index}`} name={`${character.id}-shoe-contact-${index}`}
@@ -39,7 +41,7 @@ export function BunkerCharacters({ dimensions }: { dimensions: ImageDimensions }
     </group>
     <group name="layer-30-rear-character-foreground-arms" visible={!event}>
       <CharacterLayer character={riya} dimensions={dimensions} order={30} suffix="foreground-arms" visualState={visualState('riya')}
-        section={riyaExhausted ? riya.exhausted.foreground : { u0: .28, v0: .426, u1: .91, v1: .49 }} />
+        section={riyaExhausted ? riya.exhausted.foreground : { u0: .28, v0: .426, u1: .91, v1: .478 }} />
     </group>
     <group name="layer-40-foreground-characters" visible={!event}>
       {characters.filter(c => c.depth==='front').map(c => <CharacterLayer key={c.id} character={c} dimensions={dimensions} order={40} visualState={visualState(c.name)} />)}

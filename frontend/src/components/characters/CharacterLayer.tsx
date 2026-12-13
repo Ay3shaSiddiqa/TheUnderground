@@ -28,6 +28,12 @@ export function CharacterLayer({ character, dimensions, order, section, suffix =
     {exhausted ? <>
       <ExhaustionAnimation character={character} texture={texture} width={width} height={height} section={section} order={renderOrder} />
       {(character.name !== 'riya' || section) && <SweatEffect character={character} width={width} height={height} order={renderOrder} />}
+    </> : character.depth === 'front' && !section ? <>
+      {/* Keep the resting arms over the wood and both knees behind the apron. */}
+      <CharacterSprite texture={texture} width={width} height={height} renderOrder={order}
+        section={{ u0: 0, v0: 0, u1: 1, v1: .54 }} />
+      <CharacterSprite texture={texture} width={width} height={height} renderOrder={15}
+        section={{ u0: 0, v0: .54, u1: 1, v1: 1 }} />
     </> : character.lowerBody && !section ? <>
       <CharacterSprite texture={texture} width={width} height={height} renderOrder={order}
         section={{ u0: 0, v0: 0, u1: 1, v1: character.lowerBody.splitV }} />

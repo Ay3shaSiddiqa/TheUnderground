@@ -3,61 +3,13 @@
   "environment_channel_difference": 0,
   "restored_idle_channel_difference": 0,
   "assets": {
-    "characters/hamza/events/examining-map-seated.png": {
+    "items/map-examination.png": {
       "dimensions": [
-        1024,
-        1536
+        1670,
+        941
       ],
-      "fully_transparent_fraction": 0.6613299051920573,
-      "max_border_alpha": 1
-    },
-    "characters/hamza/events/examining-map.png": {
-      "dimensions": [
-        1024,
-        1536
-      ],
-      "fully_transparent_fraction": 0.6593647003173828,
+      "fully_transparent_fraction": 0.8468574010321546,
       "max_border_alpha": 0
-    },
-    "characters/riya/events/examining-map.png": {
-      "dimensions": [
-        1024,
-        1536
-      ],
-      "fully_transparent_fraction": 0.6398525238037109,
-      "max_border_alpha": 1
-    },
-    "characters/ahsan/events/examining-map-seated.png": {
-      "dimensions": [
-        1024,
-        1536
-      ],
-      "fully_transparent_fraction": 0.5981909434000651,
-      "max_border_alpha": 1
-    },
-    "characters/ahsan/events/examining-map.png": {
-      "dimensions": [
-        1024,
-        1536
-      ],
-      "fully_transparent_fraction": 0.6132036844889323,
-      "max_border_alpha": 0
-    },
-    "characters/areeba/events/examining-map.png": {
-      "dimensions": [
-        1024,
-        1536
-      ],
-      "fully_transparent_fraction": 0.6268545786539713,
-      "max_border_alpha": 0
-    },
-    "items/unfolded-map.png": {
-      "dimensions": [
-        2172,
-        724
-      ],
-      "fully_transparent_fraction": 0.5765258233875645,
-      "max_border_alpha": 1
     }
   }
 }

@@ -23,6 +23,7 @@ export default function DeveloperPanel() {
     <button onClick={() => characterStore.applyScenario(exhaustionScenario.characters)}>Hunger, dehydration and exhaustion</button>
     <button onClick={() => characterStore.startBugSpray()}>Cockroach infestation — Bug spray</button>
     <button onClick={() => characterStore.showMap()}>Map Examination</button>
+    <button onClick={() => characterStore.showRadio()}>Radio Tuning</button>
     {state.scene === 'USING_MAP' && <button onClick={() => characterStore.leaveMap()}>Return to previous scene</button>}
     {state.scene === 'BUG_SPRAY'  && <fieldset><legend>Bug spray playback</legend>
       <button onClick={() => characterStore.startBugSpray(state.sprayLoop)}>Start spraying</button>

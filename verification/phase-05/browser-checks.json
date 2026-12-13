@@ -1,8 +1,5 @@
 {
-  "continuousFullBodySeatedSprites": true,
-  "noSeparateSplicedLegs": true,
-  "staticCharactersAndMap": true,
-  "matchingHandOrigins": true,
+  "staticFullFrameInteractionLayer": true,
   "flyContinues": true,
   "stableSceneIdentities": true,
   "restorePreviousIdleExhaustionBugSpray": true,

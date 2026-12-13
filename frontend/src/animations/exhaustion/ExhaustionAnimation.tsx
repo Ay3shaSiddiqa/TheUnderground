@@ -24,7 +24,11 @@ export function ExhaustionAnimation({ character, texture, width, height, section
     const weights = new Float32Array(position.count * 5)
     for (let i = 0; i < position.count; i++) {
       const u = u0 + uv.getX(i) * (u1-u0)
-      const v = v1 - uv.getY(i) * (v1-v0)
+      // Follow the underside of Riya's crossed wrists where the shirt is visible.
+      // Use the same coordinate for sampling and placement to preserve proportions.
+      const wrist = character.name === 'riya' && section !== full
+        ? .014 * Math.max(0, 1 - Math.abs(u - .55) / .19) : 0
+      const v = v0 + (1 - uv.getY(i)) * (v1 - wrist - v0)
       uv.setXY(i, u, 1-v)
       const lower = character.lowerBody
       const fittedV = lower && v > lower.splitV ? lower.splitV + (v-lower.splitV)*lower.heightScale : v
@@ -51,7 +55,7 @@ export function ExhaustionAnimation({ character, texture, width, height, section
     position.setUsage(DynamicDrawUsage)
     geometry.computeBoundingSphere()
     return { geometry, baseline, weights }
-  }, [width, height, u0, v0, u1, v1, character])
+  }, [width, height, u0, v0, u1, v1, character, section])
   useEffect(() => () => rig.geometry.dispose(), [rig])
   useFrame(() => {
     const config = exhaustionConfig[character.name]

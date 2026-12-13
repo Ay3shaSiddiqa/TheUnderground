@@ -4,8 +4,8 @@ import { imageToWorld } from '../../scenes/bunker/bunkerAnchors'
 export const bugSprayAnchors = {
   ahsan: { u: .79, v: .775, width: .31, aspect: 1.5 },
   riya: { u: .865, v: .735, width: .23, aspect: 1424/1105 },
-  hamza: { u: .39, v: .648, width: .188, aspect: 2/3 },
-  areeba: { u: .235, v: .69, width: .188, aspect: 2/3 },
+  hamza: { u: .39, v: .671, width: .151, aspect: 2/3 },
+  areeba: { u: .228, v: .689, width: .188, aspect: 2/3 },
   cockroach: { u: .565, v: .895, width: .12, aspect: 1.78 },
   // Measured nozzle opening in Ahsan's 1536x1024 sprite, top-left coordinates.
   nozzleUV: { u: 127/1536, v: 562/1024 },

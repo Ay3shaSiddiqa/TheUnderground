@@ -3,4 +3,4 @@ export interface ImageDimensions { width: number; height: number }
 export interface ImageAnchor { u: number; v: number }
 export type WorldPosition = [x: number, y: number, z: number]
 
-export type BunkerVisualState = 'IDLE_SITTING' | 'DEHYDRATED_EXHAUSTED' | 'BUG_SPRAY' | 'USING_MAP'
+export type BunkerVisualState = 'IDLE_SITTING' | 'DEHYDRATED_EXHAUSTED' | 'BUG_SPRAY' | 'USING_MAP' | 'USING_RADIO'
