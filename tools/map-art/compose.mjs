@@ -27,7 +27,7 @@ try {
     // Whole poses. Each has a single uniform scale and rigid transform for every pass.
     const poses = {
       areeba: [seated, 0, 630, 623, 633, 316, 1008, 655, 640, .595, 0],
-      hamza: [seated, 623, 630, 623, 633, 917, 975, 911, 638, .61, 0],
+      hamza: [seated, 623, 630, 623, 633, 917, 975, 911, 638, .665, 0],
       riya: [sides, 0, 0, 887, 887, 250, 600, 327, 705, .51, .105],
       ahsan: [sides, 887, 0, 887, 887, 1540, 600, 1236, 706, .51, -.08],
     }
@@ -78,8 +78,8 @@ try {
     }
     shadow(622,784,43,10)
     shadow(689,784,44,10)
-    shadow(865,804,47,11)
-    shadow(957,804,47,11)
+    shadow(861,819,51,11)
+    shadow(961,819,51,11)
     shadow(397,851,85,13)
     shadow(1163,852,82,13)
     shadow(326,702,77,10)

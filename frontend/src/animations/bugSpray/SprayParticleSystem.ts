@@ -34,11 +34,13 @@ export class SprayParticleSystem {
       const age=end-this.born[i], progress=age/this.life[i]
       if(age<0 || progress>=1 || !Number.isFinite(progress)) {this.opacities[i]=0;continue}
       this.liveCount++
-      const travel=progress*1.12, lateral=this.spread[i]*travel
+      // The jet decelerates into a spreading cloud with a small trailing curl.
+      const travel=progress*(1.38-.26*progress)
+      const lateral=this.spread[i]*travel*(.62+.38*progress)+.018*progress*Math.sin(8*age+i)
       this.positions[i*3]=origin[0]+dx*travel-dy*lateral
       this.positions[i*3+1]=origin[1]+dy*travel+dx*lateral
       this.positions[i*3+2]=origin[2]
-      this.sizes[i]=distance*(.014+progress*.10)
+      this.sizes[i]=distance*(.014+progress*.074+progress*progress*.032)
       this.opacities[i]=Math.min(1,age/.025)*Math.pow(1-progress,.65)*.30
     }
     if(!loop && end>=config.sprayDuration+config.lifetimeMax && this.liveCount===0 && !this.completed) {

@@ -33,16 +33,20 @@ try {
           const p = object.geometry.attributes.position, uv = object.geometry.attributes.uv
           const name = object.name.split('-')[0]
           const mouth = characters.find(c => c.name === name).exhausted.mouth
+          // Read the evaluated morph pose, not the immutable rest buffer.
+          const vertex = object.position.clone()
           let lower = 0, upper = 0, nearest = Infinity, mouthIndex = 0
           for (let i = 0; i < p.count; i++) {
             const u = uv.getX(i), v = 1-uv.getY(i)
-            const signature = p.getX(i)*.13 + p.getY(i)*.73
+            object.getVertexPosition(i, vertex)
+            const signature = vertex.x*.13 + vertex.y*.73
             if (v >= .60) lower += signature
             else upper += signature
             const d = (u-mouth.u)**2+(v-mouth.v-.01)**2
             if (d < nearest) { nearest = d; mouthIndex = i }
           }
-          rigs[object.name] = { lower, upper, mouth: [p.getX(mouthIndex), p.getY(mouthIndex)] }
+          object.getVertexPosition(mouthIndex, vertex)
+          rigs[object.name] = { lower, upper, mouth: [vertex.x,vertex.y] }
         }
       })
       const bg = scene.getObjectByName('approved-bunker-artwork')
@@ -56,6 +60,9 @@ try {
   }, {fiberUrl, storeUrl})
   await page.waitForFunction(() => window.readScene().objects['fly-2']?.waypointIndex !== undefined)
   assert.equal(await page.locator('aside').count(), 0)
+  await page.keyboard.press('F2')
+  await page.getByRole('button', {name:'Normal idle sitting',exact:true}).click()
+  await page.keyboard.press('F2')
   const initial = await page.evaluate(() => window.readScene())
   const invariantNames = ['approved-bunker-artwork', 'layer-20-original-table-occlusion', 'fly-1', 'fly-2', ...[1,2,3,4].map(i => `character-${i}`)]
   function invariants(sample) {
@@ -147,7 +154,7 @@ try {
   await page.evaluate(() => window.environmentOnly(true)); await page.waitForTimeout(80)
   await page.screenshot({ path: new URL('restored-environment.png', out).pathname })
   await page.evaluate(() => window.environmentOnly(false))
-  await page.getByRole('button').count().then(count => assert.equal(count, 0))
+  await page.getByRole('button', {name:'Scenes',exact:true}).waitFor()
   await page.keyboard.press('F2'); await page.getByRole('button', { name: 'Hunger, dehydration and exhaustion', exact: true }).click(); await page.keyboard.press('F2')
   const viewportChecks = []
   for (const [width, height] of [[1920,1080],[1440,900],[1280,720],[800,600],[390,844]]) {

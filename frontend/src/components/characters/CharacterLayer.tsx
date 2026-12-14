@@ -1,3 +1,4 @@
+import { IdleBreathing } from '../../animations/IdleBreathing'
 import type { CharacterDefinition } from '../../types/character.types'
 import type { ImageDimensions } from '../../types/scene.types'
 import { imageToWorld } from '../../scenes/bunker/bunkerAnchors'
@@ -30,15 +31,14 @@ export function CharacterLayer({ character, dimensions, order, section, suffix =
       {(character.name !== 'riya' || section) && <SweatEffect character={character} width={width} height={height} order={renderOrder} />}
     </> : character.depth === 'front' && !section ? <>
       {/* Keep the resting arms over the wood and both knees behind the apron. */}
-      <CharacterSprite texture={texture} width={width} height={height} renderOrder={order}
-        section={{ u0: 0, v0: 0, u1: 1, v1: .54 }} />
+      <IdleBreathing name={character.name} texture={texture} width={width} height={height} order={order} end={.54} />
       <CharacterSprite texture={texture} width={width} height={height} renderOrder={15}
         section={{ u0: 0, v0: .54, u1: 1, v1: 1 }} />
     </> : character.lowerBody && !section ? <>
-      <CharacterSprite texture={texture} width={width} height={height} renderOrder={order}
-        section={{ u0: 0, v0: 0, u1: 1, v1: character.lowerBody.splitV }} />
+      <IdleBreathing name={character.name} texture={texture} width={width} height={height} order={order} end={character.lowerBody.splitV} />
       <CharacterSprite texture={texture} width={width} height={height} renderOrder={order}
         section={{ u0: 0, v0: character.lowerBody.splitV, u1: 1, v1: 1 }} heightScale={character.lowerBody.heightScale} />
-    </> : <CharacterSprite texture={texture} width={width} height={height} section={section} renderOrder={order} />}
+    </> : !section ? <IdleBreathing name={character.name} texture={texture} width={width} height={height} order={order}/>
+      : <CharacterSprite texture={texture} width={width} height={height} section={section} renderOrder={order} />}
   </group>
 }
