@@ -31,6 +31,7 @@ try {
     await page.keyboard.press('F2')
   }
   const sample = () => page.evaluate(() => window.sampleRadio())
+  await select('Normal idle sitting')
   const idle = await sample()
   assert.ok(idle.idle)
   await select('Radio Tuning')

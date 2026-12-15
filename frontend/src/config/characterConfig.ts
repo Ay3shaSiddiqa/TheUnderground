@@ -16,9 +16,9 @@ export const characters: readonly CharacterDefinition[] = [
   {
     id: 'character-2', name: 'hamza', label: 'Hamza',
     assets: { idle_sitting: '/assets/characters/character-2/idle-sitting.png' },
-    seat: bunkerAnchors.rearLeftStool, pivot: { u: .52, v: .62 }, height: .46,
+    seat: bunkerAnchors.rearLeftStool, pivot: { u: .52, v: .62 }, height: .515,
     offset: { u: .004, v: .020 }, depth: 'rear',
-    contactShadows: [{ u: .381, v: .83 }, { u: .416, v: .83 }],
+    contactShadows: [{ u: .381, v: .85 }, { u: .416, v: .85 }],
     exhausted: {
       asset: '/assets/characters/hamza/exhausted/base.png', pivot: { u: .52, v: .62 },
       mouth: { u: .50, v: .20 }, forehead: { u: .43, v: .125 },

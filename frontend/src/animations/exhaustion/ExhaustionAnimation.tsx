@@ -1,6 +1,6 @@
-import { useEffect, useMemo } from 'react'
-import { useFrame } from '@react-three/fiber'
-import { DynamicDrawUsage, PlaneGeometry } from 'three'
+import { useEffect, useMemo, useRef } from 'react'
+import { useClip } from '../playback'
+import { AnimationClip, Float32BufferAttribute, Mesh, NumberKeyframeTrack, PlaneGeometry } from 'three'
 import type { BufferAttribute, Texture } from 'three'
 import type { CharacterDefinition } from '../../types/character.types'
 import type { SpriteSection } from '../../components/characters/CharacterSprite'
@@ -20,7 +20,6 @@ export function ExhaustionAnimation({ character, texture, width, height, section
     const geometry = new PlaneGeometry(width * (u1-u0), height * (v1-v0), Math.ceil(96*(u1-u0)), Math.ceil(144*(v1-v0)))
     const position = geometry.attributes.position as BufferAttribute
     const uv = geometry.attributes.uv
-    const baseline = new Float32Array(position.count * 2)
     const weights = new Float32Array(position.count * 5)
     for (let i = 0; i < position.count; i++) {
       const u = u0 + uv.getX(i) * (u1-u0)
@@ -34,7 +33,6 @@ export function ExhaustionAnimation({ character, texture, width, height, section
       const fittedV = lower && v > lower.splitV ? lower.splitV + (v-lower.splitV)*lower.heightScale : v
       const x = (u-.5)*width
       const y = (.5-fittedV-restingFold(character, v))*height
-      baseline[i*2] = x; baseline[i*2+1] = y
       position.setXY(i, x, y)
       // Every weight is exactly zero at hips, knees, hands on knees and feet.
       const upper = 1-smoothStep(.48, .57, v)
@@ -52,29 +50,33 @@ export function ExhaustionAnimation({ character, texture, width, height, section
         head * Math.max(0, Math.abs(u-.5)-.15) * contact,
       ], i*5)
     }
-    position.setUsage(DynamicDrawUsage)
-    geometry.computeBoundingSphere()
-    return { geometry, baseline, weights }
-  }, [width, height, u0, v0, u1, v1, character, section])
-  useEffect(() => () => rig.geometry.dispose(), [rig])
-  useFrame(() => {
-    const config = exhaustionConfig[character.name]
-    const sample = breathingCycle(exhaustionPlayback.seconds, config)
-    const p = rig.geometry.attributes.position
-    // Short continuous translations/expansion, never accumulated transforms or whole-sprite scaling.
-    const shoulder = sample.breath * height * config.shoulderIntensity * .50
-    const chest = sample.breath * width * config.chestIntensity
-    const head = sample.breath * height * config.headIntensity * .35
-    const jaw = (sample.mouth-.4) * config.gaspIntensity * height * 1.05
-    const hair = Math.sin(sample.phase*Math.PI*2-.4)*sample.breath*height*.003
-    for (let i = 0; i < p.count; i++) {
-      const w = i*5
-      p.setXY(i, rig.baseline[i*2] + chest*rig.weights[w+1] + hair*rig.weights[w+4],
-        rig.baseline[i*2+1] + shoulder*rig.weights[w] + head*rig.weights[w+2] - jaw*rig.weights[w+3])
+    const cfg=exhaustionConfig[character.name]
+    const lift=[], jaw=[], sway=[]
+    for(let i=0;i<position.count;i++) {
+      const k=i*5
+      lift.push(width*cfg.chestIntensity*weights[k+1],
+        height*(.5*cfg.shoulderIntensity*weights[k]+.35*cfg.headIntensity*weights[k+2]),0)
+      jaw.push(0,-height*cfg.gaspIntensity*weights[k+3],0)
+      sway.push(height*.003*weights[k+4],0,0)
     }
-    p.needsUpdate = true
-  })
-  return <mesh name={`${character.name}-exhaustion-${order}`} geometry={rig.geometry} renderOrder={order} frustumCulled={false}>
+    geometry.morphTargetsRelative=true
+    geometry.morphAttributes.position=[lift,jaw,sway].map(v=>new Float32BufferAttribute(v,3))
+    return geometry
+  },[width,height,u0,v0,u1,v1,character])
+  const clip=useMemo(()=>{
+    const config=exhaustionConfig[character.name]
+    const duration=config.duration*6
+    const times=Array.from({length:361},(_,i)=>i*duration/360)
+    const cycles=times.map(t=>breathingCycle(t,config))
+    const tracks=[cycles.map(c=>c.breath),cycles.map(c=>c.mouth-.4),
+      cycles.map(c=>Math.sin(c.phase*2*Math.PI-.6)*c.breath)]
+    return new AnimationClip(character.name+' panting',duration,tracks.map((values,i)=>
+      new NumberKeyframeTrack('.morphTargetInfluences['+i+']',times,values)))
+  },[character])
+  const root=useRef<Mesh>(null)
+  useClip(clip,{root,clock:exhaustionPlayback})
+  useEffect(()=>()=>rig.dispose(),[rig])
+  return <mesh ref={root} name={`${character.name}-exhaustion-${order}`} args={[rig]} renderOrder={order} frustumCulled={false}>
     <meshBasicMaterial map={texture} transparent alphaTest={.12} depthWrite={false} toneMapped={false} />
   </mesh>
 }

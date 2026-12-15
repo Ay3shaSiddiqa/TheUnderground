@@ -13,10 +13,10 @@ export const bugSprayAssets = {
   cockroach:'/assets/creatures/mutant-cockroach.png',
 }
 Object.values(bugSprayAssets).forEach(url=>useLoader.preload(TextureLoader,url))
-function EventSprite({name,dimensions,order}:{name:keyof typeof bugSprayAssets;dimensions:ImageDimensions;order:number}) {
+export function BunkerEventSprite({name,dimensions,order,scale=1}:{scale?:number;name:keyof typeof bugSprayAssets;dimensions:ImageDimensions;order:number}) {
   const texture=useArtworkTexture(bugSprayAssets[name])
   const sprite=bugSprayAnchors[name]
-  const width=sprite.width*dimensions.width
+  const width=sprite.width*dimensions.width*scale
   const height = width / sprite.aspect
   return <group name={`bug-spray-${name}`} position={imageToWorld(sprite,dimensions,order/10)}>
     <CharacterSprite texture={texture} width={width} height={height} renderOrder={order} alphaTest={name === 'riya' ? .4 : .12}/>
@@ -39,19 +39,19 @@ export function BugSprayEvent({dimensions}:{dimensions:ImageDimensions}) {
   if(state.scene!=='BUG_SPRAY') return null
   return <group name="bug-spray-event">
     {/* Floor contacts in native artwork pixels, behind the table and cast. */}
-    {[[382,873,41],[628,815,25],[686,813,29],[1323,886,75],[1402,898,40],
+    {[[382,873,41],[622,860,31],[695,858,36],[1323,886,75],[1402,898,40],
       [1480,881,37],[1572,837,31],[931,884,64]].map(([x,y,radius]) =>
       <mesh key={x} position={imageToWorld({u:x/1670,v:y/941},dimensions,.5)}
         scale={[radius,5,1]} renderOrder={5}>
         <circleGeometry args={[1,32]} />
         <meshBasicMaterial color="#291b13" transparent opacity={.3} depthWrite={false} toneMapped={false} />
       </mesh>)}
-    <EventSprite name="hamza" dimensions={dimensions} order={10}/>
-    <EventSprite name="areeba" dimensions={dimensions} order={15}/>
+    <BunkerEventSprite name="hamza" scale={1.25} dimensions={dimensions} order={10}/>
+    <BunkerEventSprite name="areeba" dimensions={dimensions} order={15}/>
     {/* Riya and both arms stay behind Ahsan; no detached foreground limb layer. */}
-    <EventSprite name="riya" dimensions={dimensions} order={41}/>
-    <EventSprite name="ahsan" dimensions={dimensions} order={43}/>
-    <EventSprite name="cockroach" dimensions={dimensions} order={45}/>
+    <BunkerEventSprite name="riya" dimensions={dimensions} order={41}/>
+    <BunkerEventSprite name="ahsan" dimensions={dimensions} order={43}/>
+    <BunkerEventSprite name="cockroach" dimensions={dimensions} order={45}/>
     <BugSprayEffect key={state.sprayRevision} active={state.sprayActive} loop={state.sprayLoop}
       origin={spritePoint('ahsan',bugSprayAnchors.nozzleUV,dimensions)}
       target={spritePoint('cockroach',bugSprayAnchors.cockroachBodyUV,dimensions)}

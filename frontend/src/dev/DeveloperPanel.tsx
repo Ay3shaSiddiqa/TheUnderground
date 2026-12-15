@@ -1,9 +1,22 @@
+import { isTreatment, treatments, type Treatment } from '../animations/medkit/treatments'
 import { useEffect, useState } from 'react'
 import { characterStore, useCharacterState } from '../state/characterStore'
 import { exhaustionScenario } from '../mocks/exhaustionScenario'
 import { characters } from '../config/characterConfig'
 import type { CharacterVisualState } from '../types/character.types'
 import './developerPanel.css'
+
+const previews = [
+  ['IDLE_SITTING', 'Normal idle sitting', () => characterStore.setVisualState('IDLE_SITTING')],
+  ['DEHYDRATED_EXHAUSTED', 'Hunger, dehydration and exhaustion', () => characterStore.applyScenario(exhaustionScenario.characters)],
+  ['BUG_SPRAY', 'Cockroach infestation — Bug spray', () => characterStore.startBugSpray()],
+  ['PLAYING_CARDS', 'UNO card game', characterStore.pickCard],
+  ['PLAYING_BOARD_GAMES', 'Ludo board game', characterStore.throwDice],
+  ['RAT_CATCHER', 'Rat Catcher', () => characterStore.catchRat()],
+  ['USING_MAP', 'Map Examination', () => characterStore.showMap()],
+  ['USING_RADIO', 'Radio Tuning', () => characterStore.showRadio()],
+] as const
+
 export default function DeveloperPanel() {
   const [open, setOpen] = useState(false)
   const state = useCharacterState()
@@ -15,16 +28,56 @@ export default function DeveloperPanel() {
     window.addEventListener('keydown', keydown)
     return () => window.removeEventListener('keydown', keydown)
   }, [])
-  if (!open) return null
+  const picker = <>
+    {previews.map(([scene, label, select]) =>
+      <button key={scene} aria-pressed={scene === state.scene} onClick={select}>{label}</button>)}
+    <fieldset className="medkit-preview">
+      <legend>Medkit treatment</legend>
+      {(Object.keys(treatments) as Treatment[]).map(scene =>
+        <button key={scene} aria-pressed={scene === state.scene} onClick={() => characterStore.treat(scene)}>
+          Treat {treatments[scene]}
+        </button>)}
+      {open && isTreatment(state.scene) && <>
+        <button onClick={() => { if (isTreatment(state.scene)) characterStore.treat(state.scene) }}>Replay treatment</button>
+        <label>Loop treatment<input type="checkbox" checked={state.treatmentLoop}
+          onChange={event => characterStore.loopTreatment(event.target.checked)} /></label>
+      </>}
+    </fieldset>
+  </>
+  if (!open) return <>
+    <button className="scene-trigger" popoverTarget="scene-picker">
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
+        <rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 7h16M6 3v4m4-4v4m4-4v4"/>
+      </svg>
+      Scenes
+    </button>
+    <div id="scene-picker" popover="auto" className="developer-panel" aria-label="Scenes"
+      onClick={event => {
+        if (event.target instanceof Element && event.target.closest('button')) event.currentTarget.hidePopover()
+      }}>
+      {picker}
+    </div>
+  </>
   return <aside className="developer-panel" aria-label="Character animation developer panel">
     <div className="developer-panel-heading"><strong>Character preview</strong><button onClick={() => setOpen(false)} aria-label="Close developer panel">×</button></div>
     <small>Development only · F2 to hide</small>
-    <button onClick={() => characterStore.setVisualState('IDLE_SITTING')}>Normal idle sitting</button>
-    <button onClick={() => characterStore.applyScenario(exhaustionScenario.characters)}>Hunger, dehydration and exhaustion</button>
-    <button onClick={() => characterStore.startBugSpray()}>Cockroach infestation — Bug spray</button>
-    <button onClick={() => characterStore.showMap()}>Map Examination</button>
-    <button onClick={() => characterStore.showRadio()}>Radio Tuning</button>
+    {picker}
     {state.scene === 'USING_MAP' && <button onClick={() => characterStore.leaveMap()}>Return to previous scene</button>}
+    {state.scene === 'PLAYING_CARDS' && <fieldset>
+      <legend>UNO playback</legend>
+      <button onClick={characterStore.pickCard}>Replay pickup</button>
+      <label>Loop pickups<input type="checkbox" checked={state.cardLoop} onChange={event => characterStore.loopCards(event.target.checked)}/></label>
+    </fieldset>}
+    {state.scene === 'PLAYING_BOARD_GAMES' && <fieldset>
+      <legend>Ludo playback</legend>
+      <button onClick={characterStore.throwDice}>Replay throw</button>
+      <label>Loop throws<input type="checkbox" checked={state.diceLoop} onChange={event => characterStore.loopDice(event.target.checked)}/></label>
+    </fieldset>}
+    {state.scene === 'RAT_CATCHER' && <fieldset>
+      <legend>Rat catcher playback</legend>
+      <button onClick={characterStore.catchRat}>Replay catch</button>
+      <label>Loop catch<input type="checkbox" checked={state.ratLoop} onChange={event => characterStore.loopRat(event.target.checked)}/></label>
+    </fieldset>}
     {state.scene === 'BUG_SPRAY'  && <fieldset><legend>Bug spray playback</legend>
       <button onClick={() => characterStore.startBugSpray(state.sprayLoop)}>Start spraying</button>
       <button onClick={() => characterStore.stopSpraying()}>Stop spraying</button>
