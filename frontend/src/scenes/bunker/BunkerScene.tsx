@@ -1,3 +1,4 @@
+import { BunkerItems } from './BunkerItems'
 import { Suspense, useEffect, useState } from 'react'
 import { LinearFilter, SRGBColorSpace, TextureLoader } from 'three'
 import type { Texture } from 'three'
@@ -34,6 +35,7 @@ export function BunkerScene() {
       <BunkerBackground texture={artwork.texture} dimensions={artwork.dimensions} />
     </group>
     <BunkerLayers />
+    <Suspense fallback={null}><BunkerItems /></Suspense>
     <Suspense fallback={null}>
       <BunkerCharacters dimensions={artwork.dimensions} />
       <BunkerFlies dimensions={artwork.dimensions} />

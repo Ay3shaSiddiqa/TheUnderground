@@ -8,12 +8,14 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test src/scenes/bunker/bunkerAnchors.test.ts src/animations/flyMovement.test.ts src/animations/exhaustion/breathingCycle.test.ts src/animations/bugSpray/SprayParticleSystem.test.ts"
+    "test": "node --experimental-strip-types --test src/scenes/bunker/bunkerAnchors.test.ts src/animations/flyMovement.test.ts src/animations/exhaustion/breathingCycle.test.ts src/animations/bugSpray/SprayParticleSystem.test.ts src/notebook/service.test.ts"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },
   "dependencies": {
+    "@fontsource/just-me-again-down-here": "^5.3.1",
+    "@fontsource/patrick-hand": "^5.3.1",
     "@react-three/fiber": "9.8.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",

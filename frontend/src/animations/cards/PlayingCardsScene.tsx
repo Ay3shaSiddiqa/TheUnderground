@@ -1,3 +1,4 @@
+import type { Cast } from '../../scenes/bunker/useBunkerCast'
 import { useEffect, useMemo } from 'react'
 import { useLoader } from '@react-three/fiber'
 import { TextureLoader, type CanvasTexture } from 'three'
@@ -43,32 +44,32 @@ function makeLayers(image:HTMLImageElement) {
   }
 }
 
-function layer(map:CanvasTexture,x:number,y:number,scale:number,order:number) {
+function layer(characterName:string | undefined,map:CanvasTexture,x:number,y:number,scale:number,order:number) {
   const width=map.image.width*scale,height=map.image.height*scale
-  return <group position={[x+width/2,-y-height/2,order/10]}>
+  return <group userData={{characterName}} position={[x+width/2,-y-height/2,order/10]}>
     <CharacterSprite texture={map} width={width} height={height} renderOrder={order}/>
   </group>
 }
 
-export function PlayingCardsScene({dimensions}:{dimensions:ImageDimensions}) {
+export function PlayingCardsScene({cast,dimensions}:{cast:Cast; dimensions:ImageDimensions}) {
   const {cardRevision,cardLoop}=useCharacterState()
   const atlas=useArtworkTexture(sheet)
   const art=useMemo(()=>makeLayers(atlas.image),[atlas])
   useEffect(()=>()=>Object.values(art).forEach(map=>map.dispose()),[art])
   return <group name="playing-cards" position={[-dimensions.width/2,dimensions.height/2,0]}>
-    {[[395,865],[650,813],[922,808],[1190,866]].map(([x,y])=>
+    {([['ahsan',395,865],['hamza',650,813],['riya',922,808],['areeba',1190,866]] as const).map(([owner,x,y])=>cast.has(owner) &&
       <mesh key={x} position={[x,-y,.4]} scale={[78,7,1]} renderOrder={4}>
         <circleGeometry args={[1,32]}/>
         <meshBasicMaterial color="#29130c" transparent opacity={.4} depthWrite={false}/>
       </mesh>)}
-    {layer(art.hamza,429,390,.68,10)}
-    {layer(art.elbows,429+180*.68,390+300*.68,.68,30)}
-    {layer(art.riya,297+650*.68,392,.68,10)}
-    {layer(art.ahsan,144,392,.77,15)}
-    {layer(art.left,144+245*.77,392+213*.77,.77,30)}
-    {layer(art.areeba,997,392,.77,15)}
-    {layer(art.right,997+156*.77,392+219*.77,.77,30)}
-    {layer(art.table,655,605,1/3,32)}
-    <CardPickupAnimation key={cardRevision} loop={cardLoop}/>
+    {cast.has('hamza') && layer('hamza',art.hamza,429,390,.68,10)}
+    {cast.has('hamza') && layer('hamza',art.elbows,429+180*.68,390+300*.68,.68,30)}
+    {cast.has('riya') && layer('riya',art.riya,297+650*.68,392,.68,10)}
+    {cast.has('ahsan') && layer('ahsan',art.ahsan,144,392,.77,15)}
+    {cast.has('ahsan') && layer('ahsan',art.left,144+245*.77,392+213*.77,.77,30)}
+    {cast.has('areeba') && layer('areeba',art.areeba,997,392,.77,15)}
+    {cast.has('areeba') && layer('areeba',art.right,997+156*.77,392+219*.77,.77,30)}
+    {layer(undefined,art.table,655,605,1/3,32)}
+    <CardPickupAnimation key={cardRevision} loop={cardLoop} cast={cast}/>
   </group>
 }

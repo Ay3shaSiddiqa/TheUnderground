@@ -1,3 +1,4 @@
+import type { Cast } from '../../scenes/bunker/useBunkerCast'
 import { useEffect, useMemo } from 'react'
 import { CanvasTexture, SRGBColorSpace, TextureLoader } from 'three'
 import { useLoader } from '@react-three/fiber'
@@ -39,32 +40,32 @@ function layers(image:HTMLImageElement) {
   }
 }
 
-function layer(texture:CanvasTexture,x:number,y:number,scale:number,order:number) {
+function layer(characterName:string | undefined,texture:CanvasTexture,x:number,y:number,scale:number,order:number) {
   const width=texture.image.width*scale,height=texture.image.height*scale
-  return <group position={[x+width/2,-y-height/2,order/10]}>
+  return <group userData={{characterName}} position={[x+width/2,-y-height/2,order/10]}>
     <CharacterSprite texture={texture} width={width} height={height} renderOrder={order}/>
   </group>
 }
 
-export function LudoScene({dimensions}:{dimensions:ImageDimensions}) {
+export function LudoScene({cast,dimensions}:{cast:Cast; dimensions:ImageDimensions}) {
   const {diceLoop,diceRevision}=useCharacterState()
   const atlas=useArtworkTexture(sheet)
   const art=useMemo(()=>layers(atlas.image),[atlas])
   useEffect(()=>()=>Object.values(art).forEach(t=>t.dispose()),[art])
   return <group name="ludo" position={[-dimensions.width/2,dimensions.height/2,0]}>
-    {[[396,864],[639,823],[925,817],[1180,864]].map(([x,y])=>
+    {([['ahsan',396,864],['hamza',639,823],['riya',925,817],['areeba',1180,864]] as const).map(([owner,x,y])=>cast.has(owner) &&
       <mesh key={x} position={[x,-y,.4]} scale={[79,8,1]} renderOrder={4}>
         <circleGeometry args={[1,32]}/>
         <meshBasicMaterial color="#29130c" transparent opacity={.4} depthWrite={false}/>
       </mesh>)}
-    {layer(art.riya,758,416,.67,10)}
-    {layer(art.elbows,758+140*.67,416+254*.67,.67,30)}
-    {layer(art.ahsan,142,393,.77,15)}
-    {layer(art.leftArm,142+250*.77,393+210*.77,.77,30)}
-    {layer(art.areeba,998,393,.77,15)}
-    {layer(art.rightArm,998+105*.77,393+217*.77,.77,30)}
-    {layer(art.board,590,596,1/3,31)}
-    <DiceThrowAnimation key={diceRevision} loop={diceLoop}
+    {cast.has('riya') && layer('riya',art.riya,758,416,.67,10)}
+    {cast.has('riya') && layer('riya',art.elbows,758+140*.67,416+254*.67,.67,30)}
+    {cast.has('ahsan') && layer('ahsan',art.ahsan,142,393,.77,15)}
+    {cast.has('ahsan') && layer('ahsan',art.leftArm,142+250*.77,393+210*.77,.77,30)}
+    {cast.has('areeba') && layer('areeba',art.areeba,998,393,.77,15)}
+    {cast.has('areeba') && layer('areeba',art.rightArm,998+105*.77,393+217*.77,.77,30)}
+    {layer(undefined,art.board,590,596,1/3,31)}
+    <DiceThrowAnimation cast={cast} key={diceRevision} loop={diceLoop}
       player={art.hamza} {...hamza}/>
   </group>
 }

@@ -1,20 +1,36 @@
 import { CharacterSprite } from '../../components/characters/CharacterSprite'
 import { useArtworkTexture } from '../../hooks/useArtworkTexture'
-import { useCharacterState } from '../../state/characterStore'
+import type { Cast } from '../../scenes/bunker/useBunkerCast'
 import type { ImageDimensions } from '../../types/scene.types'
+import type { CharacterName } from '../../types/character.types'
 
-/** Static transparent interaction plate, registered to the idle bunker pixel grid.
- * See tools/map-art/compose.mjs for the complete poses and furniture cutout.
- */
-export function MapExaminationScene({ dimensions }: { dimensions: ImageDimensions }) {
-  const texture = useArtworkTexture('/assets/items/map-examination.png')
-  const { scene } = useCharacterState()
-  if (scene !== 'USING_MAP') return null
+// The table cutout and each pointing hand are baked into the corresponding
+// player's layer by tools/map-art/compose.mjs --layers.
+function MapLayer({
+  name,
+  dimensions,
+  order,
+}: {
+  name: CharacterName | 'route'
+  dimensions: ImageDimensions
+  order: number
+}) {
+  const texture = useArtworkTexture('/assets/items/map-' + name + '.png')
+  return (
+    <group userData={{ characterName: name === 'route' ? undefined : name }}>
+      <CharacterSprite texture={texture} {...dimensions} renderOrder={order} alphaTest={0} />
+    </group>
+  )
+}
 
+export function MapExaminationScene({ dimensions, cast }: { dimensions: ImageDimensions; cast: Cast }) {
   return (
     <group name="map-examination-event" position={[0, 0, 3]}>
-      <CharacterSprite texture={texture} width={dimensions.width} height={dimensions.height}
-        renderOrder={30} alphaTest={0} />
+      <MapLayer name="route" dimensions={dimensions} order={30} />
+      {(['areeba', 'hamza', 'riya', 'ahsan'] as const).map(
+        (name, index) =>
+          cast.has(name) && <MapLayer key={name} name={name} dimensions={dimensions} order={31 + index} />,
+      )}
     </group>
   )
 }

@@ -1,3 +1,4 @@
+import type { Cast } from '../../scenes/bunker/useBunkerCast'
 import { useEffect, useMemo, useRef } from 'react'
 import { useClip } from '../playback'
 import { BackSide, BufferAttribute, CanvasTexture, PlaneGeometry, Group, MeshLambertMaterial, SRGBColorSpace } from 'three'
@@ -50,16 +51,19 @@ function playerGeometry(width:number,height:number) {
 }
 
 interface Props {
-  player:CanvasTexture; x:number; y:number; scale:number; loop:boolean
+  cast:Cast; player:CanvasTexture; x:number; y:number; scale:number; loop:boolean
 }
 
-export function DiceThrowAnimation({player,x,y,scale,loop}:Props) {
+export function DiceThrowAnimation({cast,player,x,y,scale,loop}:Props) {
   const {width,height}=player.image
   const surface=useMemo(()=>playerGeometry(width,height),[width,height])
   useEffect(()=>()=>surface.dispose(),[surface])
-  const wristX=x+pivotX*scale, wristY=y+pivotY*scale
+  // Match the resting hands in the other three Ludo poses if Hamza is absent.
+  const animatedWrist = cast.has('hamza')
+  const [wristX,wristY] = animatedWrist ? [x+pivotX*scale,y+pivotY*scale]
+    : cast.has('riya') ? [878,601] : cast.has('ahsan') ? [436,630] : [1072,628]
   const root=useRef<Group>(null)
-  const clip=useMemo(()=>throwClip(wristX,wristY),[wristX,wristY])
+  const clip=useMemo(()=>throwClip(wristX,wristY,animatedWrist),[wristX,wristY,animatedWrist])
   useClip(clip,{root,loop})
   const geometry=useMemo(()=>new RoundedBoxGeometry(18,18,18,3,3),[])
   const faces=useMemo(()=>[1,6,2,5,3,4].map(face),[])
@@ -70,10 +74,10 @@ export function DiceThrowAnimation({player,x,y,scale,loop}:Props) {
   return <group ref={root}>
     <ambientLight intensity={1.65}/>
     <directionalLight position={[-200,500,300]} intensity={2.2}/>
-    <mesh name="thrower" args={[surface]} scale={scale} renderOrder={10}
+    {animatedWrist && <mesh userData={{characterName:"hamza"}} name="thrower" args={[surface]} scale={scale} renderOrder={10}
       position={[x+width*scale/2,-y-height*scale/2,1]}>
       <meshBasicMaterial map={player} transparent alphaTest={.12} depthWrite={false} toneMapped={false}/>
-    </mesh>
+    </mesh>}
     {[0,1].map(i=><group key={i}>
       <mesh name={'shade'+i} scale={[14,3,1]} renderOrder={32}>
         <circleGeometry args={[1,32]}/>

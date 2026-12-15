@@ -1,0 +1,92 @@
+.memorial {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: #100806;
+  font-family: 'Patrick Hand', cursive;
+}
+.memorial-scene {
+  position: relative;
+  width: min(100vw, 177.28dvh);
+  aspect-ratio: 1670 / 942;
+  container-type: inline-size;
+  background: url('/assets/ui/memorial.webp') center / 100% 100%;
+  color: #1b0901;
+}
+.memorial-scene :is(h1,h2,button,.epitaph) {
+  position: absolute;
+  margin: 0;
+  translate: -50% -50%;
+  line-height: 1;
+}
+.memorial-scene h1 {
+  top: 36.6%;
+  left: 50%;
+  font-size: 4.15cqw;
+  color: #8a1005;
+  transform: rotate(-4deg) skew(-14deg);
+  -webkit-text-stroke: .13cqw;
+}
+.memorial-scene h1::after {
+  content: '';
+  position: absolute;
+  inset: 99% -10% auto 0;
+  height: .33cqw;
+  background: currentColor;
+  clip-path: polygon(0 50%, 100% 0, 73% 75%, 12% 100%);
+}
+.memorial-scene h2 {
+  top: 54.6%;
+  font-size: 1.94cqw;
+  transform: skew(-12deg) scaleX(1.12);
+}
+.memorial button, .epitaph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .9cqw;
+  text-align: center;
+}
+.epitaph {
+  top: 82.6%;
+  font-size: 1.38cqw;
+  text-wrap: balance;
+  transform: skew(-10deg);
+}
+.epitaph span { width: 10.1cqw; }
+.memorial svg { width: 2.1cqw; }
+.epitaph svg { color: #6b2504; width: 2.5cqw; }
+.memorial button {
+  background: none;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  transform: skew(-8deg);
+  -webkit-text-stroke: .025em;
+}
+.memorial-scene button {
+  top: 94.1%;
+  width: 14.1%;
+  height: 6%;
+  font-size: 1.93cqw;
+}
+.memorial button:is(:hover,:focus-visible) { color: #971600; }
+.memorial button:focus-visible { outline: 2px dashed currentColor; }
+.memorial dialog {
+  --book: min(96vw, 68dvh);
+  box-sizing: border-box;
+  width: var(--book);
+  aspect-ratio: 720 / 1024;
+  border: none;
+  background: url('/assets/ui/journal/book.webp') center / contain no-repeat;
+  padding: calc(var(--book)*.16) calc(var(--book)*.2) calc(var(--book)*.18) calc(var(--book)*.16);
+  text-align: center;
+  font-size: calc(var(--book)*.042);
+  line-height: 1.08;
+  color: #321505;
+}
+.memorial dialog::backdrop { background: #120600c9; }
+.memorial dialog button { margin: 1.3em auto; font-size: 1.25em; }
+.memorial dialog h2 { margin: .4em auto; }
+.memorial dialog p { margin-inline: 6%; text-wrap: balance; }

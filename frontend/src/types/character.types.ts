@@ -16,6 +16,7 @@ export interface CharacterDefinition {
   depth: 'rear' | 'front'
   contactShadows?: readonly ImageAnchor[]
   lowerBody?: { splitV: number; heightScale: number }
+  sick: { asset: string; feet: ImageAnchor; height: number }
   exhausted: {
     asset: string
     pivot: ImageAnchor

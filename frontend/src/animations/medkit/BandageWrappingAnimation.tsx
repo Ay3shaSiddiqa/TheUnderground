@@ -1,3 +1,4 @@
+import type { Cast } from '../../scenes/bunker/useBunkerCast'
 import { useEffect, useMemo } from 'react'
 import { channels, useClip } from '../playback'
 import { CanvasTexture, LinearFilter, SRGBColorSpace } from 'three'
@@ -42,7 +43,16 @@ const wrap=channels('Bandage wrap',4.8,{
   tension:[[0,0],[1.9,0],[2.38,1],[2.93,0],[4.8,0]],
 })
 
-function makeWrap(pose:Pose, image:HTMLImageElement, gauze:HTMLImageElement, roll:HTMLImageElement) {
+// Follow the patient's silhouette through the overlapping hands and feet.
+// These paths use the unmirrored source pixels of each treatment sheet.
+const patientOutline: Record<Treatment,string> = {
+  MEDKIT_AHSAN:'M332 0 H656 V592 H224 L231 529 L298 473 L337 397 L346 363 L354 315 L383 269 L378 195 L339 145 Z',
+  MEDKIT_AREEBA:'M347 0 H656 V607 H240 L245 540 L295 474 L327 414 L347 364 L358 316 L371 262 L356 180 Z',
+  MEDKIT_HAMZA:'M338 0 H656 V607 H239 L239 535 L268 514 L289 498 L307 465 L326 410 L342 371 L353 347 L357 314 L354 278 L348 212 Z',
+  MEDKIT_RIYA:'M302 0 H656 V592 H194 L194 551 L202 545 L214 535 L241 513 L238 505 L247 489 L254 487 L256 476 L268 476 L301 416 L334 366 L347 344 L345 317 L353 299 L311 242 Z',
+}
+
+function makeWrap(pose:Pose, solo:Path2D | undefined, image:HTMLImageElement, gauze:HTMLImageElement, roll:HTMLImageElement) {
   const canvas = document.createElement('canvas')
   canvas.width=image.naturalWidth
   canvas.height=image.naturalHeight
@@ -77,10 +87,16 @@ function makeWrap(pose:Pose, image:HTMLImageElement, gauze:HTMLImageElement, rol
   }
   function draw(reach:number,flex:number,guideTurn:number,tension:number) {
     ctx.clearRect(0,0,canvas.width,canvas.height)
-    ctx.drawImage(image,0,0)
-    clearHand(grip,wx,wy)
-    clearHand(guide,px,py)
     ctx.save()
+    if (solo) ctx.clip(solo)
+    ctx.drawImage(image,0,0)
+    ctx.restore()
+    if (!solo) {
+      clearHand(grip,wx,wy)
+      clearHand(guide,px,py)
+    }
+    ctx.save()
+    if (solo) ctx.clip(solo)
     ctx.translate(cx,cy)
     ctx.rotate(angle)
     const end=Math.acos(1-2*reach)
@@ -94,6 +110,10 @@ function makeWrap(pose:Pose, image:HTMLImageElement, gauze:HTMLImageElement, rol
       ctx.fillRect(x,y-11,next-x+.5,22)
     }
     ctx.restore()
+    if (solo) {
+      texture.needsUpdate=true
+      return
+    }
     turnHand(guide,px,py,guideTurn)
     turnHand(grip,wx,wy,flex)
 
@@ -117,12 +137,14 @@ function makeWrap(pose:Pose, image:HTMLImageElement, gauze:HTMLImageElement, rol
   return {texture,draw}
 }
 
-export function BandageWrappingAnimation({scene,loop}:{scene:Treatment;loop:boolean}) {
+export function BandageWrappingAnimation({cast,scene,loop}:{cast:Cast;scene:Treatment;loop:boolean}) {
   const pose=poses[scene]
+  const helper = scene === 'MEDKIT_AHSAN' || scene === 'MEDKIT_AREEBA' ? 'riya' : 'ahsan'
+  const assisted = cast.has(helper)
   const pair=useArtworkTexture('/assets/medkit/'+treatments[scene].toLowerCase()+'.png')
   const roll=useArtworkTexture('/assets/medkit/roll.png')
   const gauze=useArtworkTexture('/assets/medkit/gauze.png')
-  const rig=useMemo(()=>makeWrap(pose,pair.image,gauze.image,roll.image),[pose,pair,gauze,roll])
+  const rig=useMemo(()=>makeWrap(pose,assisted ? undefined : new Path2D(patientOutline[scene]),pair.image,gauze.image,roll.image),[pose,scene,assisted,pair,gauze,roll])
   useEffect(()=>()=>rig.texture.dispose(),[rig])
   useClip(wrap,{loop,sample:({feed,flex,guide,tension})=>rig.draw(feed,flex,guide,tension)})
   // Register the seated hip to the right stool, facing out into the aisle.
@@ -130,7 +152,9 @@ export function BandageWrappingAnimation({scene,loop}:{scene:Treatment;loop:bool
   const width=pair.image.width*pose.scale,height=pair.image.height*pose.scale
   const x=1248+hipX*pose.scale, y=706-hipY*pose.scale
   const floor = scene==='MEDKIT_AREEBA'? 564 : scene==='MEDKIT_HAMZA'? 570 : 563
-  return <group name={scene} position={[x-width/2,-y-height/2,1.5]} scale={[-1,1,1]}>
+  // The mirrored treatment artwork contains both the patient and the helper.
+  const characterAt = (u:number) => !assisted || u > .52 ? treatments[scene].toLowerCase() : helper
+  return <group userData={{characterAt}} name={scene} position={[x-width/2,-y-height/2,1.5]} scale={[-1,1,1]}>
     <mesh position={[-width*.1,height/2-floor*pose.scale,-.2]} scale={[width*.41,10,1]} renderOrder={14}>
       <circleGeometry args={[1,48]}/><meshBasicMaterial color="#24120d" transparent opacity={.36} depthWrite={false} toneMapped={false}/>
     </mesh>

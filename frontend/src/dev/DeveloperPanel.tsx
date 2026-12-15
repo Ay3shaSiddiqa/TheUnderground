@@ -5,6 +5,7 @@ import { exhaustionScenario } from '../mocks/exhaustionScenario'
 import { characters } from '../config/characterConfig'
 import type { CharacterVisualState } from '../types/character.types'
 import './developerPanel.css'
+import NotebookPreviewControls from '../notebook/NotebookPreviewControls'
 
 const previews = [
   ['IDLE_SITTING', 'Normal idle sitting', () => characterStore.setVisualState('IDLE_SITTING')],
@@ -62,6 +63,7 @@ export default function DeveloperPanel() {
     <div className="developer-panel-heading"><strong>Character preview</strong><button onClick={() => setOpen(false)} aria-label="Close developer panel">×</button></div>
     <small>Development only · F2 to hide</small>
     {picker}
+    <NotebookPreviewControls />
     {state.scene === 'USING_MAP' && <button onClick={() => characterStore.leaveMap()}>Return to previous scene</button>}
     {state.scene === 'PLAYING_CARDS' && <fieldset>
       <legend>UNO playback</legend>

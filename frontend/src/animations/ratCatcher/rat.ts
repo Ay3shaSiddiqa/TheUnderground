@@ -109,7 +109,7 @@ function handle(c:Ink) {
   c.restore()
 }
 
-export function drawRat(c:Ink,pose:Pose,rat:HTMLImageElement) {
+export function drawRat(c:Ink,pose:Pose,rat:HTMLImageElement,withCatcher:boolean) {
   c.save()
   c.lineCap='round'
   c.lineJoin='round'
@@ -117,6 +117,6 @@ export function drawRat(c:Ink,pose:Pose,rat:HTMLImageElement) {
   arc(c,pose.close,false)
   animal(c,rat,pose)
   arc(c,pose.close,true)
-  handle(c)
+  if(withCatcher) handle(c)
   c.restore()
 }

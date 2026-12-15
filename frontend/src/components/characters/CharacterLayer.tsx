@@ -8,16 +8,28 @@ import type { SpriteSection } from './CharacterSprite'
 import type { CharacterVisualState } from '../../types/character.types'
 import { ExhaustionAnimation } from '../../animations/exhaustion/ExhaustionAnimation'
 import { SweatEffect } from '../../animations/exhaustion/SweatEffect'
-export function CharacterLayer({ character, dimensions, order, section, suffix = 'body', visualState = 'IDLE_SITTING' }: {
-  character: CharacterDefinition; dimensions: ImageDimensions; order: number; section?: SpriteSection; suffix?: string; visualState?: CharacterVisualState
+export function CharacterLayer({ character, dimensions, order, sick, section, suffix = 'body', visualState = 'IDLE_SITTING' }: {
+  character: CharacterDefinition; dimensions: ImageDimensions; order: number; sick?: boolean; section?: SpriteSection; suffix?: string; visualState?: CharacterVisualState
 }) {
   const exhausted = visualState === 'DEHYDRATED_EXHAUSTED'
   // These slumped poses tuck under the table edge. Keep world placement (and idle
   // ordering) unchanged; only the exhausted body/sweat draw before the table mask.
   const renderOrder = exhausted && character.exhausted.occludedByTable ? 15 : order
-  // Resolve both maps on initial mount: state switches cannot suspend the scene or flies.
+  // Resolve all maps on initial mount: state switches cannot suspend the scene or flies.
   const idleTexture = useArtworkTexture(character.assets.idle_sitting)
   const exhaustedTexture = useArtworkTexture(character.exhausted.asset)
+  const sickTexture = useArtworkTexture(character.sick.asset)
+  if (sick) {
+    // Sick poses keep their hands close to the chest, entirely behind the table.
+    const [x, y, z] = imageToWorld(character.sick.feet, dimensions, 1.5)
+    const height = character.sick.height * dimensions.height
+    const image = sickTexture.image as HTMLImageElement
+    return <group name={character.id} position={[x, y + height / 2, z]}
+      userData={{ characterId: character.id, characterName: character.name, state: 'SICK' }}>
+      <CharacterSprite texture={sickTexture} width={height * image.naturalWidth / image.naturalHeight}
+        height={height} renderOrder={15} />
+    </group>
+  }
   const texture = exhausted ? exhaustedTexture : idleTexture
   const image = texture.image as HTMLImageElement
   const height = character.height * dimensions.height

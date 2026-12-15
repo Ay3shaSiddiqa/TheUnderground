@@ -1,0 +1,560 @@
+[
+  {
+    "id": 1,
+    "title": "Uninvited guests",
+    "previewDay": 2,
+    "narrative": "There is a tiny committee meeting beside the food shelf. Every member has six legs, and none of them was invited. Ahsan has volunteered to deal with it, although he would prefer to do so from the other end of the room.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Use spray",
+        "result": "The shelf is quiet again. We can finally look at dinner without seeing it move."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "The insects have claimed part of our pantry. We should have acted while they were still outnumbered."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Rat raid",
+    "previewDay": 3,
+    "narrative": "Something has been working a night shift in the cupboard. The evidence is a chewed wrapper and a very smug-looking rat. Riya thinks the cage is worth trying. Areeba has already picked up the catcher.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Set catcher",
+        "result": "The catcher snapped shut and the rat gave a furious squeak. Our supplies are safe for now."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "By morning, the rat had helped itself to dinner. Apparently it does not believe in rationing."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Behind the wall",
+    "previewDay": 4,
+    "narrative": "A scratching noise came from behind the wall. It could be a loose panel or another guest who refuses to knock. We found a narrow gap, but it is too dark to tell what is inside.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Inspect with flashlight",
+        "result": "The light revealed a forgotten food tin. At least one mystery in this place has a useful answer."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We left the gap alone. The noise did not improve anyone’s mood."
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Cabin fever",
+    "previewDay": 5,
+    "narrative": "We have counted the rivets, named the stains on the ceiling and argued about which fly is faster. Hamza suggests a board game before we start giving the furniture names.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Play board games",
+        "result": "The dice rolled, the complaints stopped for a while, and the bunker almost felt ordinary."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "Another evening spent watching the wall. Nobody seems particularly cheerful about it."
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "title": "Trader",
+    "previewDay": 6,
+    "narrative": "A voice at the hatch claims to be a travelling trader. They have water and want food. We can hear the bottles clinking, which is the most encouraging sound we have heard all week.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Trade",
+        "result": "We exchanged two food portions for three water portions. The trader promised to return."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We kept our supplies and the trader moved on. No agreement was made."
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "title": "Argument",
+    "previewDay": 7,
+    "narrative": "A disagreement about whose turn it is to tidy the table has somehow become a debate about everyone’s personality. Perhaps a card game would give us something else to disagree about.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Play cards together",
+        "result": "Riya drew a card and everyone briefly forgot the argument. A small victory."
+      },
+      {
+        "id": "b",
+        "label": "Let it pass",
+        "result": "The argument dragged on. Nobody remembered what started it, but everyone remembered being annoyed."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Fever",
+    "previewDay": 8,
+    "narrative": "A cough has started making its way around our little room. One of us is looking feverish, and the others are suddenly very interested in keeping their distance. We should check the first-aid supplies.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Treat illness",
+        "result": "We used the medical kit and the fever eased. The register now shows the updated conditions."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We waited. The illness made the day more miserable."
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "title": "A knock",
+    "previewDay": 9,
+    "narrative": "Someone knocked politely and asked whether we could spare a meal. The voice sounded tired rather than threatening. We have enough problems already, but perhaps a friendly face is worth two portions.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Share food",
+        "result": "We shared food. Our visitor thanked us and promised to remember the favour."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We refused. The voice went quiet, and we went back to our own problems."
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "title": "Medicine trader",
+    "previewDay": 10,
+    "narrative": "The trader has returned with a small package of first-aid supplies. The asking price is two food portions. Medical supplies feel more valuable every time someone stubs a toe.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Trade food",
+        "result": "We exchanged the food and added a medkit to our stock."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We decided we could not afford the trade. The package left with its owner."
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "title": "Neighbour in need",
+    "previewDay": 11,
+    "narrative": "A neighbour called through the hatch, asking for drinking water. We have no idea how many people are still alive nearby. Sharing could cost us, but so could being completely alone.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Share water",
+        "result": "We handed over two water portions and gained a possible ally."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We kept the water. The conversation ended before we learned much about the person outside."
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "title": "Stray dog",
+    "previewDay": 12,
+    "narrative": "There is a hungry dog outside. It has not learned to knock, but it is very good at making us feel guilty. We could spare a little food, assuming the cupboard agrees.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Offer food",
+        "result": "We gave the dog a meal. It disappeared upstairs, tail wagging."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We kept the food. The dog eventually wandered away."
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "title": "Neighbour returns",
+    "previewDay": 13,
+    "narrative": "Our earlier visitor returned with a proposal: meet at a marked location when the route is safe. We unfolded the map and tried to work out whether it was reachable.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Agree on meeting point",
+        "result": "We marked the meeting point and received some supplies. We now have a neighbour rescue contact."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We decided not to commit to the meeting. The possibility of outside help faded."
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "title": "Radio trouble",
+    "previewDay": 14,
+    "narrative": "The radio has decided to communicate exclusively in crackles. Areeba suspects the tuning is off. We should inspect it before the next useful broadcast passes us by.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Inspect with handbook",
+        "result": "We checked the radio and restored it to usable condition where present."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We left it alone, and the radio condition worsened if one was available."
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "title": "Military broadcast",
+    "previewDay": 15,
+    "narrative": "A steady voice has broken through the noise. It sounds like an organized rescue service. For the first time, waiting in this room seems like it might actually lead somewhere.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Answer radio",
+        "result": "We answered the broadcast. The rescuers promised to ask for our location later."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We missed the chance to reply. The signal faded and the room felt a little smaller."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Cloudy water",
+    "previewDay": 16,
+    "narrative": "One water container looks cloudy. It may be nothing, or it may be the sort of surprise nobody wants after a drink. We need to decide whether to sacrifice it.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Discard it",
+        "result": "We discarded the suspicious portion. Better a smaller supply than an unpleasant surprise."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We took the risk; our condition suffered."
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "title": "Faint transmission",
+    "previewDay": 17,
+    "narrative": "A brief transmission slipped through the static. It was too short to understand, but enough to make everyone sit up. Should we try tuning in?",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Tune the radio",
+        "result": "We caught enough of the transmission to feel more hopeful."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "The signal disappeared. We were left guessing what it meant."
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "title": "Hostile visitors",
+    "previewDay": 18,
+    "narrative": "Unfriendly voices at the hatch demanded part of our supplies. They do not sound interested in bargaining. We need to decide how to protect what little we have.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Defend shelter",
+        "result": "We held the shelter. The visitors may return, so we should stay alert."
+      },
+      {
+        "id": "b",
+        "label": "Refuse / accept losses",
+        "result": "We lost some food and the room felt less secure."
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "title": "Location request",
+    "previewDay": 19,
+    "narrative": "The rescue service asked for our location. The streets above us are almost unrecognizable, but the map still has enough landmarks to make an educated guess.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Consult map",
+        "result": "We sent the location information. The next step is to identify ourselves when asked."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We could not provide a useful location. The rescue plan stalled."
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "title": "Nightmares",
+    "previewDay": 20,
+    "narrative": "Nobody slept well. Every creak sounded like another problem arriving. We could play cards for a while and try to think about something other than the ceiling.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Play cards",
+        "result": "A few rounds of cards settled the room. We feel more like ourselves again."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "The nightmares left everyone worn down and short-tempered."
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "title": "Visitors return",
+    "previewDay": 21,
+    "narrative": "The earlier visitors have come back. This time they seem willing to leave in exchange for a little water. It is not exactly friendship, but it might keep the evening quiet.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Offer water",
+        "result": "We offered water and the visitors left."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We refused. The encounter left everyone on edge."
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "title": "Outside object",
+    "previewDay": 22,
+    "narrative": "A strange container is sitting just beyond the hatch. It might have been dropped by another survivor, or it might be trouble. If we inspect it, we ought to use the protection we have.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Investigate with mask",
+        "result": "We inspected the container and recovered food and water."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We left it outside. There was nothing lost except a possible opportunity."
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "title": "Identification signal",
+    "previewDay": 23,
+    "narrative": "The rescue team needs a way to distinguish our shelter from the rubble around it. A working flashlight might be enough to make our presence known.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Signal with flashlight",
+        "result": "We gave the identification signal. The military rescue route is now ready."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We missed the signal window. The rescue plan is not complete."
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "title": "Stray cat",
+    "previewDay": 24,
+    "narrative": "A cat has appeared near the ventilation opening. It looks as though it owns the place already. A little food might make it a friend, or at least a less judgmental visitor.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Offer food",
+        "result": "The cat accepted our food. Its company lifted the mood."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We kept our food and left the cat to its own business."
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "title": "Breaking point",
+    "previewDay": 25,
+    "narrative": "The days are beginning to blur together. Someone said there was no point getting out of bed, which would be more convincing if we actually had beds. We should try to help before things get worse.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Talk over a game",
+        "result": "We played a game and talked. The room felt less hopeless."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We did nothing. Morale fell further; a severely discouraged survivor may leave."
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "title": "Wear and tear",
+    "previewDay": 26,
+    "narrative": "The equipment is showing its age. One more careless day could turn something useful into something that merely takes up shelf space. We have a handbook; perhaps it can help.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Inspect the damage",
+        "result": "We inspected the equipment and felt more prepared."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We neglected the maintenance. A reusable item may have been damaged."
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "title": "Unknown package",
+    "previewDay": 27,
+    "narrative": "A small parcel appeared beside the hatch. No name, no explanation. We have grown suspicious of surprises, but a little light might tell us whether it is worth bringing inside.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Inspect parcel",
+        "result": "We inspected the parcel and found food and water."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We left the parcel alone. Nothing changed in the cupboard."
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "title": "Late expedition",
+    "previewDay": 28,
+    "narrative": "Our scavenger has not returned yet. Every sound from the hatch makes us stop talking. We could keep listening on the radio, or save ourselves the disappointment.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Keep radio on",
+        "result": "We kept listening. The wait felt a little more bearable."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We stopped listening. Nobody had any better idea of what happened."
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Small injury",
+    "previewDay": 29,
+    "narrative": "A crate edge caught one of us by surprise. It was not the grand heroic injury anyone imagined surviving the apocalypse with. We should check the handbook before a small problem becomes a larger one.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Read first-aid handbook",
+        "result": "We checked the first-aid guide and managed the situation."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We ignored it, and the injury incident took its toll."
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "title": "Final evacuation",
+    "previewDay": 30,
+    "narrative": "Thirty days. The marks on the wall are beginning to look like a calendar. We have one final chance to prepare for whatever comes next. We counted the supplies and looked at the faces still with us.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Prepare to leave",
+        "result": "We prepared for the end of the waiting. The register will record whether help actually arrives."
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": "We stayed where we were. Whatever happens next will depend on the contacts we made and who survived."
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "title": "Stuffy shelter",
+    "previewDay": 0,
+    "narrative": "The fan is making a sound that a fan should not make. The air feels heavy. Shall we clear the obstruction?",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Clear obstruction",
+        "result": ""
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": ""
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "title": "Supply delivery",
+    "previewDay": 0,
+    "narrative": "The animal we helped has gone, but a package is waiting outside. Perhaps kindness has a surprisingly long memory.",
+    "choices": [
+      {
+        "id": "a",
+        "label": "Accept supplies",
+        "result": ""
+      },
+      {
+        "id": "b",
+        "label": "Decline / ignore",
+        "result": ""
+      }
+    ]
+  }
+]

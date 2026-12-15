@@ -1,3 +1,4 @@
+import type { Cast } from '../../scenes/bunker/useBunkerCast'
 import { useMemo, useEffect } from 'react'
 import { channels, useClip } from '../playback'
 import { CharacterSprite } from '../../components/characters/CharacterSprite'
@@ -116,13 +117,52 @@ function pickup() {
   return {map,draw}
 }
 
-export function CardPickupAnimation({loop}:{loop:boolean}) {
+// Only Riya's portrait has a separate reaching arm. The other poses play
+// a card from their existing fan to the discard pile.
+const playCard = channels('Play card', 3.2, {
+  progress:[[0,0],[.25,0],[.95,1],[3.2,1]],
+  visible:[[0,0],[.22,1],[2.94,1],[3.2,0]],
+})
+
+function Discard({cast,loop}:{cast:Cast; loop:boolean}) {
+  const [x,y] = cast.has('hamza') ? [650,553] : cast.has('ahsan') ? [478,573] : [1100,568]
+  const rig=useMemo(()=>{
+    const canvas=document.createElement('canvas')
+    canvas.width=1480
+    canvas.height=440
+    return {map:texture(canvas),ctx:canvas.getContext('2d')!}
+  },[])
+  useEffect(()=>()=>rig.map.dispose(),[rig])
+  useClip(playCard,{loop,sample:({progress:p,visible},t,prev)=>{
+    if (t>1 && t<2.94 && prev>1 && prev<t) return
+    const {ctx:c,map}=rig
+    c.setTransform(2,0,0,2,-420*2,-480*2)
+    c.clearRect(420,480,740,220)
+    c.save()
+    c.globalAlpha=loop?visible:1
+    c.translate(x+(766-x)*p,y+(652-y)*p-140*p*(1-p))
+    c.scale(1,1-.52*p)
+    c.rotate((x<766?1:-1)*(.4+Math.PI*p))
+    card(c,'#b62d1a','7')
+    c.restore()
+    map.needsUpdate=true
+  }})
+  return <group position={[790,-590,4]}>
+    <CharacterSprite texture={rig.map} width={740} height={220} renderOrder={40}/>
+  </group>
+}
+
+export function CardPickupAnimation({cast,loop}:{cast:Cast;loop:boolean}) {
+  return cast.has('riya') ? <Pickup loop={loop}/> : <Discard cast={cast} loop={loop}/>
+}
+
+function Pickup({loop}:{loop:boolean}) {
   const rig=useMemo(pickup,[])
   useEffect(()=>()=>rig.map.dispose(),[rig])
   useClip(loop?cycle:single,{loop,sample:(pose,t,prev)=>{
     if(prev<settled || t<settled || t>=resetStart) rig.draw(pose)
   }})
-  return <group position={[930,-595,4]}>
+  return <group userData={{characterName:"riya"}} position={[930,-595,4]}>
     <CharacterSprite texture={rig.map} width={180} height={170} renderOrder={40}/>
   </group>
 }

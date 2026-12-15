@@ -1,0 +1,36 @@
+/* Match the orthographic camera's contain fit, including letterboxing. */
+.condition-layer {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100%, calc(100dvh * 1670 / 941));
+  height: min(100%, calc(100vw * 941 / 1670));
+  pointer-events: none;
+  container-type: inline-size;
+  z-index: 90;
+}
+.character-condition {
+  position: absolute;
+  transform: translate(-12%, -1em);
+  color: #ffbf26;
+  font:
+    400 clamp(13px, 1.65cqw, 37px)/1.04 'Patrick Hand',
+    cursive;
+  paint-order: fill stroke;
+  -webkit-text-stroke: clamp(0.5px, 0.032em, 1.5px) #000;
+  white-space: nowrap;
+}
+.character-condition[data-treatment] {
+  transform: translate(-50%, -1em);
+  text-align: center;
+}
+.character-condition strong,
+.character-condition span {
+  display: block;
+}
+.character-condition strong {
+  font-size: 1.27em;
+  font-weight: 400;
+  color: #fffaf1;
+  margin-bottom: 0.18em;
+}

@@ -1,3 +1,4 @@
+import type { Cast } from '../../scenes/bunker/useBunkerCast'
 import { useLoader } from '@react-three/fiber'
 import { TextureLoader } from 'three'
 import type { ImageDimensions } from '../../types/scene.types'
@@ -18,7 +19,7 @@ export function BunkerEventSprite({name,dimensions,order,scale=1}:{scale?:number
   const sprite=bugSprayAnchors[name]
   const width=sprite.width*dimensions.width*scale
   const height = width / sprite.aspect
-  return <group name={`bug-spray-${name}`} position={imageToWorld(sprite,dimensions,order/10)}>
+  return <group userData={{characterName:name}} name={`bug-spray-${name}`} position={imageToWorld(sprite,dimensions,order/10)}>
     <CharacterSprite texture={texture} width={width} height={height} renderOrder={order} alphaTest={name === 'riya' ? .4 : .12}/>
     {name === 'areeba' && <CharacterSprite texture={texture} width={width} height={height}
       renderOrder={30} section={{u0:.4,v0:.38,u1:.78,v1:.51}} />}
@@ -31,7 +32,15 @@ export function BunkerEventSprite({name,dimensions,order,scale=1}:{scale?:number
     </>}
   </group>
 }
-export function BugSprayEvent({dimensions}:{dimensions:ImageDimensions}) {
+// An unattended spray can on the floor supplies the mist if the spraying pose is unavailable.
+const floorCan = {u:.704,v:.88}
+function FloorCan({dimensions}:{dimensions:ImageDimensions}) {
+  const can = useArtworkTexture('/assets/ui/journal/11.webp')
+  return <group position={imageToWorld(floorCan,dimensions,4.4)}>
+    <CharacterSprite texture={can} width={48} height={104} renderOrder={44}/>
+  </group>
+}
+export function BugSprayEvent({cast,dimensions}:{cast:Cast; dimensions:ImageDimensions}) {
   const state=useCharacterState()
   // Resolve every event texture on first mount; entering an event never suspends the flies.
   useArtworkTexture(bugSprayAssets.ahsan);useArtworkTexture(bugSprayAssets.riya)
@@ -39,21 +48,22 @@ export function BugSprayEvent({dimensions}:{dimensions:ImageDimensions}) {
   if(state.scene!=='BUG_SPRAY') return null
   return <group name="bug-spray-event">
     {/* Floor contacts in native artwork pixels, behind the table and cast. */}
-    {[[382,873,41],[622,860,31],[695,858,36],[1323,886,75],[1402,898,40],
-      [1480,881,37],[1572,837,31],[931,884,64]].map(([x,y,radius]) =>
+    {([['areeba',382,873,41],['hamza',622,860,31],['hamza',695,858,36],['ahsan',1323,886,75],['ahsan',1402,898,40],
+      ['riya',1480,881,37],['riya',1572,837,31],[null,931,884,64]] as const).map(([owner,x,y,radius]) => (!owner || cast.has(owner)) &&
       <mesh key={x} position={imageToWorld({u:x/1670,v:y/941},dimensions,.5)}
         scale={[radius,5,1]} renderOrder={5}>
         <circleGeometry args={[1,32]} />
         <meshBasicMaterial color="#291b13" transparent opacity={.3} depthWrite={false} toneMapped={false} />
       </mesh>)}
-    <BunkerEventSprite name="hamza" scale={1.25} dimensions={dimensions} order={10}/>
-    <BunkerEventSprite name="areeba" dimensions={dimensions} order={15}/>
+    {cast.has('hamza') && <BunkerEventSprite name="hamza" scale={1.25} dimensions={dimensions} order={10}/>}
+    {cast.has('areeba') && <BunkerEventSprite name="areeba" dimensions={dimensions} order={15}/>}
     {/* Riya and both arms stay behind Ahsan; no detached foreground limb layer. */}
-    <BunkerEventSprite name="riya" dimensions={dimensions} order={41}/>
-    <BunkerEventSprite name="ahsan" dimensions={dimensions} order={43}/>
+    {cast.has('riya') && <BunkerEventSprite name="riya" dimensions={dimensions} order={41}/>}
+    {cast.has('ahsan') && <BunkerEventSprite name="ahsan" dimensions={dimensions} order={43}/>}
     <BunkerEventSprite name="cockroach" dimensions={dimensions} order={45}/>
-    <BugSprayEffect key={state.sprayRevision} active={state.sprayActive} loop={state.sprayLoop}
-      origin={spritePoint('ahsan',bugSprayAnchors.nozzleUV,dimensions)}
+    {!cast.has('ahsan') && <FloorCan dimensions={dimensions}/>}
+    <BugSprayEffect key={state.sprayRevision+String(cast.has('ahsan'))} active={state.sprayActive} loop={state.sprayLoop}
+      origin={cast.has('ahsan') ? spritePoint('ahsan',bugSprayAnchors.nozzleUV,dimensions) : imageToWorld({u:floorCan.u-.005,v:floorCan.v-.049},dimensions,5.5)}
       target={spritePoint('cockroach',bugSprayAnchors.cockroachBodyUV,dimensions)}
       onComplete={characterStore.finishBugSpray}/>
   </group>
