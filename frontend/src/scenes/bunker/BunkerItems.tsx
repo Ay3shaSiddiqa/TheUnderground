@@ -192,12 +192,37 @@ function furnish(
   }
   c.restore()
 
-  if (stock.axe) {
-    // Long handle against the left wall.
-    contact(125, 765, 43, 10)
+  function nail(x: number, y: number) {
     c.save()
-    c.translate(169, 465)
-    c.rotate(0.14)
+    c.translate(x, y)
+    contact(2, 5, 10, 7)
+    ink('M-3 0 L-2 6 Q2 9 4 5 L4 0Z', '#442717')
+    ink('M-5 0 A5 5 0 1 0 5 0 A5 5 0 1 0 -5 0', '#946849')
+    ink('M-3 -1 Q-2 -4 2 -3', 'transparent', '#ffda98', 1.6)
+    c.restore()
+  }
+
+  if (stock.rifle) {
+    c.save()
+    c.translate(1027, 334)
+    c.shadowColor = '#170500b0'
+    c.shadowOffsetY = 9
+    c.shadowBlur = 9
+    ink('M-69 -54 L68 -56 70 -18 65 -16 70 -14 69 54 -68 55 -70 18 -67 15 -70 14Z', '#733c21', '#240e04', 3)
+    c.shadowColor = 'transparent'
+    ink('M-67 -52 L67 -54 M-67 0 L68 -2 M-66 3 L67 1', 'transparent', '#c88243', 1.6)
+    ink('M-68 1 L68 -1 M-55 -43 l42 -2 M41 -48 l20 -1 M4 38 l43 -2 M24 41 l28 -2', 'transparent', '#3b190b', 1.6)
+    for (const x of [-59, 59]) for (const y of [-45, 45]) nail(x, y)
+    place('rifle', 0, 0, 103, 99, 7)
+    nail(-48, -6)
+    nail(36, -13)
+    c.restore()
+  }
+  if (stock.axe) {
+    c.save()
+    c.translate(96, 456)
+    c.rotate(0.035)
+    c.scale(0.73, 0.62)
     c.shadowColor = '#170500bf'
     c.shadowOffsetX = -14
     c.shadowOffsetY = 7
@@ -211,13 +236,16 @@ function furnish(
     ink('M43 -42 L60 -45 Q71 -13 57 14 L39 3 43 -7 41 -11 46 -22Z', '#d8b99b', '#441c0d', 1.5)
     ink('M-14 -41 Q-11 -50 2 -46 L-1 -3 -15 0Z', '#851607', '#3f1006', 1.5)
     ink('M0 -46 Q22 -39 44 -41 L42 -38 1 -42Z', '#ff8943', '#ea5f24', 0.8)
+    ink('M-8 75 L-6 99 M6 163 l-2 14 M-8 263 l1 -13 M14 -34 l9 3 M50 -25 l-7 8', 'transparent', '#331606c0', 1.4)
     c.restore()
+    nail(84, 458)
+    nail(109, 458)
   }
-  for (const x of [1236, 1275].slice(0, stock.cans)) {
+  for (const x of [1230, 1266].slice(0, stock.cans)) {
     contact(x, 429, 22, 4)
     place('soup', x, 407, 36, 48)
   }
-  for (const x of [1364, 1396].slice(0, stock.bottles)) {
+  for (const x of [1301, 1331].slice(0, stock.bottles)) {
     contact(x, 429, 17, 4)
     place('water', x, 399, 27, 64)
   }
@@ -278,12 +306,6 @@ function furnish(
   }
   // Small sketched scuffs along the exposed edges.
   for (const path of [
-    ...(stock.axe
-      ? [
-          'M176 466 l-2 34 M166 538 l-3 12 M143 676 l-3 18 M128 742 l3 -13',
-          'M157 427 l-3 13 M182 434 l9 4 M210 441 l-7 8 M213 445 l-3 4',
-        ]
-      : []),
     ...(stock.flashlight ? ['M252 265 v21 M257 267 v9 M268 250 l4 6 M254 357 l3 -10'] : []),
     'M1310 648 l-21 1 M1329 681 l40 -1 M1413 660 l14 -1 M1416 662 l8 0',
     ...(stock.map ? ['M1371 577 l12 -1 M1393 624 l9 -1 M1400 582 l-2 5'] : []),
@@ -320,10 +342,10 @@ function furnish(
   c.globalCompositeOperation = 'source-over'
   for (const [id, key, x, y, w, h] of shelfSpots) {
     if (!stock[key]) continue
-    if (key === 'rifle' || key === 'board' || key === 'catcher' || key === 'suitcase' || key === 'cards') {
+    if (key === 'board' || key === 'catcher' || key === 'suitcase' || key === 'cards') {
       const size = Math.min(w / images[key].width, h / images[key].height)
       contact(x, y + h * 0.43, w * 0.56, 7)
-      place(key, x, y, images[key].width * size, images[key].height * size, key === 'rifle' ? -33 : 0)
+      place(key, x, y, images[key].width * size, images[key].height * size)
     }
     if (damaged.includes(id)) {
       ink(`M${x - 14} ${y - 12} l27 26 m-26 0 l26 -26`, 'transparent', '#f3c383', 9)
