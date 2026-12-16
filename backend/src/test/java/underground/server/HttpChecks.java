@@ -44,7 +44,7 @@ public final class HttpChecks {
             assert send("order=POST",200).contains(",8]");
             send("order=unknown",409);
             assert bunker.equals(send("op=state",200));
-            send("op=leave&id=1&revision=5",200);
+            send("op=leave&layout=grid&id=1&revision=5",200);
             send("op=select&id=0&revision=6",200);
             send("op=use&revision=7",200);
             send("op=drop&id=0&revision=8",200);

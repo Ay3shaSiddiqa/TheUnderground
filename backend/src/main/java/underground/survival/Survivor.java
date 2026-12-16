@@ -9,6 +9,7 @@ final class Survivor {
 
     int daysWithoutFood, daysWithoutWater, deathDay;
     String cause;
+    boolean fatigued;
     boolean alive = true, sick = false, injured = false;
     boolean away = false, fed = false, watered = false;
 
@@ -41,6 +42,7 @@ final class Survivor {
     void daily(int day) {
         if (!alive || away) return;
 
+        fatigued = false;
         daysWithoutFood = fed ? 0 : daysWithoutFood + 1;
         daysWithoutWater = watered ? 0 : daysWithoutWater + 1;
         hunger = fed ? 0 : clamp(hunger + 20);
@@ -97,6 +99,7 @@ final class Survivor {
         s.daysWithoutWater = v.daysWithoutWater();
         s.deathDay = v.deathDay();
         s.cause = v.cause();
+        s.fatigued = v.exhausted() && !EventScheduler.exhausted(s);
         return s;
     }
 }

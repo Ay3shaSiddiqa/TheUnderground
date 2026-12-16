@@ -6,7 +6,6 @@ import {
   eventForSurvivors,
   ITEM_NAMES,
   ITEM_SLOTS,
-  nameFor,
   statusFor,
   SURVIVOR_IDS,
   type DiaryEntry,
@@ -21,6 +20,16 @@ import './notebook.css'
 
 const sections: Section[] = ['diary', 'rations', 'expedition', 'events']
 const equipment: ItemId[] = [3, 4, 5, 6, 7, 8, 12, 13]
+const benefit: Partial<Record<ItemId, string>> = {
+  3: 'Click to heal after taking damage.',
+  4: 'Filters smoke around the embers.',
+  5: 'Click to drive off creatures at range.',
+  6: 'Click to drive off nearby creatures.',
+  7: 'Click to scatter nearby creatures with static.',
+  8: 'Click for the direction of nearby loot.',
+  12: 'Reduces the distance at which creatures notice you.',
+  13: 'Expands the bag to eight slots.',
+}
 const art = '/assets/ui/journal/'
 function Decision({ yes = false }: { yes?: boolean }) {
   return <img className="nb-decision" src={art + (yes ? 'yes' : 'no') + '.png'} alt="" draggable={false} />
@@ -266,6 +275,13 @@ function ExpeditionPage() {
   const n = useNotebook()
   const step = n.page
   const trip = n.expedition
+  const explorer = n.survivors.find((s) => s.id === trip.survivorId)
+  const review = explorer && (
+    <p className="nb-small-note">
+      {explorer.name} · Health {explorer.health ?? 100}/100 · {explorer.daysWithoutFood}d without food ·{' '}
+      {explorer.daysWithoutWater}d without water · {explorer.exhausted ? 'Exhausted' : 'Rested'}
+    </p>
+  )
   if (trip.pending)
     return (
       <div className="nb-expedition">
@@ -323,19 +339,16 @@ function ExpeditionPage() {
             )
           })}
         </div>
-        <p className="nb-small-note">Injured, sick and absent survivors must stay behind.</p>
+        {review ?? (
+          <p className="nb-small-note">Injured, sick, exhausted and absent survivors must stay behind.</p>
+        )}
       </div>
     )
   if (step === 2)
     return (
       <div className="nb-expedition">
-        <p className="nb-lead">
-          {trip.survivorId ? nameFor(trip.survivorId) : 'Our explorer'} should take something useful.
-        </p>
-        <p className="nb-small-note">
-          Carrying {trip.equipment.reduce((sum, id) => sum + ITEM_SLOTS[id], 0)} of {trip.capacity} item
-          slots.
-        </p>
+        <p className="nb-lead">Choose one item or leave empty-handed.</p>
+        {review}
         <div className="nb-equipment-grid">
           {equipment.map((id) => (
             <button
@@ -353,7 +366,9 @@ function ExpeditionPage() {
             </button>
           ))}
         </div>
-        <p className="nb-small-note">Turn the page to leave. Return to the hatch within 60 seconds.</p>
+        <p className="nb-small-note">
+          {benefit[trip.equipment[0]] ?? 'Select Next to leave.'} Press F at the hatch to return.
+        </p>
       </div>
     )
   return (

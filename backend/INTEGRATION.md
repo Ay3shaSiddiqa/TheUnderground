@@ -44,6 +44,7 @@ Production code lives in `src/main/java/underground`. Small package-private stru
 | survival · Journal, AnimationQueue, IntQueue, Schedule | Linked LIFO diary, bounded FIFO animation cues, pending incident FIFO and stable day-sorted linked list for delayed consequences |
 | explore · Scavenge, JuniperBounds | Continuous movement and interaction tests against the supplied geometry, a 60-second active clock and seeded placement. The bounds export is reproducible with node tools/juniper-collisions.mjs |
 | explore · ItemRules, CarryBag | Alias the shared enum, validate arrays and track actual occupied slots, outbound gear, temporary loot and people. Deposits drain the bag once |
+| explore · Scavenge, RuinsRun, RuinsBounds | Share continuous movement with Juniper House. Generate reachable supplies and creatures, track damage and settle the expedition through Campaign. RuinsChecks exercises all four explorers |
 | explore · World, EntityList, TileMap, Pathfinder, Exploration | Retain destroyed-house changes, linked entities and grid obstacles. Array FIFO breadth-first search finds pursuit paths. Exploration advances at 20 Hz and returns one result |
 
 ## Verification and limits

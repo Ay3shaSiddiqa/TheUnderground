@@ -3,7 +3,6 @@ import {
   eventCatalogue,
   eventForSurvivors,
   SURVIVOR_IDS,
-  ITEM_SLOTS,
   statusFor,
   eligible,
   type Survivor,
@@ -43,6 +42,14 @@ export type Opening = Position & {
   loot: (Position & { id: number; itemId: ItemId; y: number })[]
   people: (Position & { id: number; yaw: number })[]
   rescued: number[]
+  mission: null | {
+    actorId: number
+    health: number
+    gear: number
+    crates: number[]
+    uses: number
+    enemies: (Position & { id: number; yaw: number; mode: string })[]
+  }
   nearby: number
   zone: boolean
   notice: string
@@ -279,8 +286,8 @@ let chain = Promise.resolve()
 export function command(op: string, params: Record<string, string | number> = {}) {
   const issuedDuringTrip = !!(screen.data?.opening || screen.data?.trip)
   const job = chain.then(async () => {
-    if (screen.data?.paused && ['move','take','deposit','ready'].includes(op))
-      return {accepted:false,message:'Paused'}
+    if (screen.data?.paused && ['move', 'take', 'deposit', 'ready', 'use'].includes(op))
+      return { accepted: false, message: 'Paused' }
     if (issuedDuringTrip && !screen.data?.opening && !screen.data?.trip && op !== 'state')
       return { accepted: false, message: 'The trip has ended.' }
     try {
@@ -369,12 +376,9 @@ const live = {
   },
   equipment(item: ItemId) {
     const trip = snapshot.expedition
-    const equipment = trip.equipment.includes(item)
-      ? trip.equipment.filter((i) => i !== item)
-      : [...trip.equipment, item]
-    const capacity = equipment.includes(13) ? 8 : 4
-    if (equipment.reduce((n, i) => n + ITEM_SLOTS[i], 0) > capacity)
-      return update({ notice: 'No room in the bag.' })
+    if (!snapshot.inventory[item] || snapshot.damaged?.includes(item)) return
+    const equipment = trip.equipment.includes(item) ? [] : [item]
+    const capacity = item === 13 && equipment.length ? 8 : 4
     update({ expedition: { ...trip, equipment, capacity }, notice: '' })
   },
   selectEvent(choice: string) {

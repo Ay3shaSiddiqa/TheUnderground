@@ -19,7 +19,7 @@ public final class CampaignChecks {
         do {
             assert seed < 5000;
             act("new","layout","grid","seed",String.valueOf(++seed));
-            if (!opening) { act("exit"); act("leave","id","1"); }
+            if (!opening) { act("exit"); act("leave","layout","grid","id","1"); }
         } while (Arrays.stream(g.view().trip().loot()).noneMatch(l -> l.x()==3 && l.z()==12 && l.itemId()==1));
         act("move","x","1","z","0");
         act("move","x","0","z","0");
@@ -43,7 +43,7 @@ public final class CampaignChecks {
         catch (IllegalStateException expected) { assert g.view().day()==1; }
         if (!opening) {
             act("next","day","1");
-            act("leave","id","1");
+            act("leave","layout","grid","id","1");
             assert Arrays.stream(g.view().trip().loot()).noneMatch(l -> l.x()==3 && l.z()==12);
         }
     }
@@ -168,10 +168,51 @@ public final class CampaignChecks {
         assert house()==null && g.view().day()==1;
         assert g.view().people().stream().allMatch(p->p.alive()==(p.id()==1 || p.id()==4));
         for(var item:g.view().stock())assert item.quantity()==(item.id()<=2?6:0);
-        act("leave","id","4");act("exit");
+        act("leave","id","4");act("ready");act("deposit");
         assert g.view().stock().getFirst().quantity()==6;
         System.out.println("Juniper readiness, restore, capacity, pickup, deposit and Day 1 passed");
     }
+    private static void ruinsTrip() throws Exception {
+        for(int actor=1;actor<=4;actor++){
+            act("new","layout","grid","seed","12");
+            if(actor>1){
+                int token=100+actor;
+                var person=Arrays.stream(g.view().trip().loot()).filter(l->l.itemId()==token).findFirst().orElseThrow();
+                walkTo(person.x(),person.z());act("take");walkTo(2,12);act("take");
+            }
+            act("exit");
+            act("leave","id",""+actor);
+            assert house().mission().actorId()==actor && g.view().people().get(actor-1).away();
+            time+=65000;act("ready");
+            assert house().remainingMs()==60000;
+            act("move","x","-1","z","0","run","1");time+=790;
+            act("move","x","0","z","0");time+=960;act("state");
+            int health=house().mission().health();
+            assert health>0 && health<100;
+            act("move","x","1","z","0","run","1");time+=790;
+            act("move","x","0","z","0");time+=360;act("state");
+            assert house().zone();
+            health=house().mission().health();
+            long revision=g.revision;
+            act("deposit");
+            var returned=g.view().people().get(actor-1);
+            assert returned.health()==health && returned.injured() && !returned.away();
+            assert g.view().report().contains(returned.name());
+            try {g.command(Map.of("op","deposit","revision",""+revision),time);throw new AssertionError();}
+            catch(IllegalStateException expected){assert g.diagnostics("IN").statistics().tripsReturned()==1;}
+        }
+        act("new","layout","grid","seed","42");act("exit");
+        act("leave","id","1");act("ready");
+        act("move","x","-1","z","0","run","1");time+=800;
+        act("move","x","0","z","0");time+=300;act("state");
+        act("take","id",""+house().nearby());
+        assert house().slots()[0]==2;
+        time+=house().remainingMs();act("deposit");
+        assert g.view().ending().equals("DECEASED") && g.view().stock().get(1).quantity()==0;
+        assert g.view().report().contains("missed");
+        System.out.println("3D campaign damage, one-time settlement, expiry and loss passed");
+    }
+
     public static void main(String[] args)throws Exception{
         for(var i:Item.values()) assert ItemRules.slots(i.id)==i.slots;
         var bag=new Inventory();
@@ -188,6 +229,7 @@ public final class CampaignChecks {
         var timed=new Schedule();timed.add(4,1);timed.add(3,2);timed.add(3,3);
         assert timed.pollDue(2)==null && timed.pollDue(3).eventId()==2 && timed.pollDue(3).eventId()==3;
         juniper();
+        ruinsTrip();
         rescue(42);
         transfer(true);
         transfer(false);
@@ -197,7 +239,7 @@ public final class CampaignChecks {
         time+=20000;act("pause");assert g.view().trip().remainingMs()==59950;
         act("move","x","-1","z","0");time+=200;act("exit");
         assert g.view().trip()==null && g.view().people().getFirst().alive();
-        act("leave","id","1");
+        act("leave","layout","grid","id","1");
         assert g.view().people().getFirst().away();
         var bytes=new ByteArrayOutputStream();
         try(var out=new ObjectOutputStream(bytes)){out.writeObject(g);}

@@ -5,6 +5,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { command, type Opening } from '../notebook/runtime'
 import { ITEM_NAMES, nameFor, SURVIVOR_IDS } from '../notebook/model'
 import { sound } from '../sound'
+import { rigCompanion } from './rig'
+import { Ash, Crate, Mutant } from './RuinDetails'
+import { createRuins } from './ruins'
 import { createJuniper } from './juniper'
 import './scavenge.css'
 
@@ -14,9 +17,9 @@ const icons = Array.from({ length: 15 }, (_, i) => '/assets/ui/journal/' + (i + 
 useLoader.preload(GLTFLoader, models)
 useLoader.preload(T.TextureLoader, icons)
 
-function Home({ focus }: { focus: T.Vector3 }) {
+function Home({ focus, destroyed, paused }: { focus: T.Vector3; destroyed: boolean; paused: boolean }) {
   const house = useMemo(() => {
-    const h = createJuniper()
+    const h = destroyed ? createRuins() : createJuniper()
     // Draw the same seeded, vertex-coloured rooms. Cut away only the geometry
     // between the camera and Ahsan, leaving both the floor and shadows intact.
     h.material.onBeforeCompile = (shader) => {
@@ -42,7 +45,7 @@ function Home({ focus }: { focus: T.Vector3 }) {
           )
     }
     return h
-  }, [focus])
+  }, [focus, destroyed])
   const sun = useMemo(() => {
     const s = new T.DirectionalLight(0xffedd5, 2.04)
     s.position.set(5, 21, 13)
@@ -67,19 +70,21 @@ function Home({ focus }: { focus: T.Vector3 }) {
   )
   return (
     <>
-      <color attach="background" args={[0xbba999]} />
+      <color attach="background" args={[destroyed ? 8483694 : 0xbba999]} />
       <hemisphereLight args={[0xffeedb, 0xdec3af, 1.61]} />
       <primitive object={sun} />
       <primitive object={sun.target} />
-      {house.lights.map((p, i) => (
-        <pointLight key={i} position={p} args={[0xffb652, 2.8, 3.4]} />
-      ))}
+      {destroyed ? (
+        <Ash fires={house.lights} paused={paused} />
+      ) : (
+        house.lights.map((p, i) => <pointLight key={i} position={p} args={[0xffb652, 2.8, 3.4]} />)
+      )}
       <primitive object={house.building} />
     </>
   )
 }
 
-function Delivery({ active }: { active: boolean }) {
+function Delivery({ active, ruins }: { active: boolean; ruins: boolean }) {
   const map = useMemo(() => {
     const c = document.createElement('canvas')
     c.width = 256
@@ -97,11 +102,18 @@ function Delivery({ active }: { active: boolean }) {
     g.lineTo(179, 145)
     g.stroke()
     g.fill(new Path2D('M117 86H139V130H162L128 166L94 130H117Z'))
+    if (ruins) {
+      g.fillStyle = '#ffd259'
+      g.font = 'bold 39px sans-serif'
+      g.textAlign = 'center'
+      g.fillText('EXIT', 128, 63)
+      g.clearRect(182, 35, 12, 5)
+    }
     for (let i = 1; i < 4200; i++) g.clearRect((i * 77.7) % 256, (i * 23.7) % 296, i % 6, 1)
     const texture = new T.CanvasTexture(c)
     texture.colorSpace = T.SRGBColorSpace
     return texture
-  }, [])
+  }, [ruins])
   useEffect(() => () => map.dispose(), [map])
   return (
     <group position={[16.42, 0.036, 6.43]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -161,7 +173,23 @@ function Actors({ state, paused, focus }: { state: Opening; paused: boolean; foc
       }),
     [textures],
   )
-  const [hero, ...friends] = useMemo(() => files.map((f) => cast(f.scene)), [files])
+  const actor = state.mission?.actorId ?? 1
+  const friends = useMemo(() => files.slice(1).map((f) => cast(f.scene)), [files])
+  const hero = useMemo(
+    () => (actor === 1 ? cast(files[0].scene) : rigCompanion(files[actor - 1].scene, actor)),
+    [files, actor],
+  )
+  const heldId = state.mission?.gear || state.slots[0]
+  useEffect(
+    () => () => {
+      if (actor !== 1)
+        hero.traverse((o) => {
+          if (o instanceof T.SkinnedMesh) o.skeleton.dispose()
+          if (o instanceof T.Mesh) o.geometry.dispose()
+        })
+    },
+    [actor, hero],
+  )
   const rig = useMemo(() => {
     const mixer = new T.AnimationMixer(hero)
     const actions = ['Idle', 'Walk', 'Run'].map((name, i) =>
@@ -173,7 +201,7 @@ function Actors({ state, paused, focus }: { state: Opening; paused: boolean; foc
     const arm = ['RightShoulder', 'RightElbow', 'RightHand'].map((n) => hero.getObjectByName(n)!)
     const base = arm.map((n) => n.quaternion.clone())
     const soles = ['Left', 'Right'].map((side) => hero.getObjectByName(side + 'Ankle_Rubber_tread') as T.Mesh)
-    return { mixer, actions, arm, base, soles, vertex: new T.Vector3() }
+    return { mixer, actions, arm, base, soles, rest: new T.Quaternion(), vertex: new T.Vector3() }
   }, [hero, files])
   useEffect(() => {
     rig.actions.forEach((action) => action.play())
@@ -186,6 +214,17 @@ function Actors({ state, paused, focus }: { state: Opening; paused: boolean; foc
   const target = useRef(0)
   useEffect(() => {
     const last = previous.current
+    if (last.mission?.health && state.mission && last.mission.health > state.mission.health) sound('hurt')
+    if (state.mission && last.mission?.uses !== state.mission.uses) {
+      reach.current = 0
+      const closest = state.mission.enemies
+        .slice()
+        .sort(
+          (a, b) => Math.hypot(a.x - state.x, a.z - state.z) - Math.hypot(b.x - state.x, b.z - state.z),
+        )[0]
+      target.current = closest ? Math.atan2(closest.x - state.x, closest.z - state.z) : hero.rotation.y
+      sound('grab')
+    }
     if (last.action !== state.action && state.notice === 'Picked up') {
       const picked =
         last.loot.find((l) => !state.loot.some((n) => n.id === l.id)) ??
@@ -216,6 +255,14 @@ function Actors({ state, paused, focus }: { state: Opening; paused: boolean; foc
     rig.arm.forEach((node, i) => node.quaternion.copy(rig.base[i]))
     rig.actions.forEach((a, i) => a.setEffectiveWeight(T.MathUtils.lerp(a.weight, weights[i], mix)))
     rig.mixer.update(dt)
+    // Riya's source pose already folds both forearms. Keep her watch and
+    // hands close to the torso instead of doubling that bend.
+    if (actor === 3) {
+      for (const side of ['Left', 'Right']) {
+        hero.getObjectByName(side + 'Shoulder')!.quaternion.slerp(rig.rest, 0.77)
+        hero.getObjectByName(side + 'Elbow')!.quaternion.slerp(rig.rest, 0.94)
+      }
+    }
     const dominant = rig.actions.reduce((best, a) =>
       a.getEffectiveWeight() > best.getEffectiveWeight() ? a : best,
     )
@@ -234,8 +281,8 @@ function Actors({ state, paused, focus }: { state: Opening; paused: boolean; foc
     hero.position.y = 0.012 - floor
     rig.arm.forEach((node, i) => rig.base[i].copy(node.quaternion))
     reach.current = Math.min(1, reach.current + dt / 0.55)
-    const extend = Math.sin(Math.PI * reach.current)
-    const held = state.slots[0] ? T.MathUtils.smoothstep(reach.current, 0.4, 0.9) : 0
+    const extend = Math.sin(Math.PI * reach.current) * (actor === 3 ? 0.3 : 1)
+    const held = heldId && actor !== 3 ? T.MathUtils.smoothstep(reach.current, 0.4, 0.9) : 0
     rig.arm[0].rotateX(-1.05 * extend - 0.45 * held)
     rig.arm[1].rotateX(-0.41 * extend - 0.91 * held)
     rig.arm[2].rotateZ(0.36 * extend + 0.23 * held)
@@ -249,14 +296,17 @@ function Actors({ state, paused, focus }: { state: Opening; paused: boolean; foc
   return (
     <>
       <primitive object={hero} dispose={null} />
-      {!!state.slots[0] &&
-        state.slots[0] <= 15 &&
+      {!!heldId &&
+        heldId <= 15 &&
         createPortal(
           <group position={[0, -0.12, 0.12]}>
-            <Supply map={art[state.slots[0] - 1]} size={0.36} />
+            <Supply map={art[heldId - 1]} size={0.36} />
           </group>,
           rig.arm[2],
         )}
+      {state.mission?.enemies.map((e) => (
+        <Mutant enemy={e} key={e.id} paused={paused} />
+      ))}
       {state.people.map((p) => (
         <group key={p.id} position={[p.x, 0, p.z]} rotation={[0, p.yaw, 0]}>
           <primitive object={friends[p.id - 2]} dispose={null} />
@@ -274,7 +324,11 @@ function Actors({ state, paused, focus }: { state: Opening; paused: boolean; foc
             <circleGeometry args={[0.22, 24]} />
             <meshBasicMaterial transparent opacity={0.32} color="#281509" depthWrite={false} />
           </mesh>
-          <Supply map={art[p.itemId - 1]} size={p.itemId <= 2 ? 0.44 : 0.58} lit={state.nearby === p.id} />
+          {state.mission?.crates.includes(p.id) ? (
+            <Crate />
+          ) : (
+            <Supply map={art[p.itemId - 1]} size={p.itemId <= 2 ? 0.44 : 0.58} lit={state.nearby === p.id} />
+          )}
           {state.nearby === p.id && (
             <mesh rotation={[-Math.PI / 2, 0, 0]}>
               <ringGeometry args={[0.28, 0.31, 32]} />
@@ -353,6 +407,10 @@ export default function Scavenging({ opening: s, paused }: { opening: Opening; p
         move()
       }
     }
+    function useItem(e: MouseEvent) {
+      if (active && current.current.mission && e.button === 0 && e.target instanceof HTMLCanvasElement)
+        void command('use')
+    }
     const hidden = () => {
       if (document.hidden && active) {
         active = false
@@ -364,6 +422,7 @@ export default function Scavenging({ opening: s, paused }: { opening: Opening; p
       const result = await command(current.current.ready ? 'state' : 'ready')
       if (active && result.accepted) timeout = window.setTimeout(poll, 32)
     }
+    window.addEventListener('mousedown', useItem)
     window.addEventListener('keydown', key)
     window.addEventListener('keyup', key)
     window.addEventListener('blur', stop)
@@ -373,17 +432,19 @@ export default function Scavenging({ opening: s, paused }: { opening: Opening; p
     return () => {
       active = false
       clearTimeout(timeout)
+      window.removeEventListener('mousedown', useItem)
       window.removeEventListener('keydown', key)
       window.removeEventListener('keyup', key)
       window.removeEventListener('blur', stop)
       document.removeEventListener('visibilitychange', hidden)
     }
   }, [loaded, paused])
+  const mission = s.mission
   const near = s.loot.find((p) => p.id === s.nearby)
   const used = s.slots.filter(Boolean).length
   const carryingPerson = s.slots.some((id) => id > 100)
   return (
-    <main className="scavenging">
+    <main className={mission ? 'scavenging expedition-3d' : 'scavenging'} data-actor={mission?.actorId ?? 1}>
       <Canvas
         camera={{ fov: 50, near: 0.08, far: 80 }}
         gl={{ antialias: true, toneMapping: T.NoToneMapping }}
@@ -391,17 +452,29 @@ export default function Scavenging({ opening: s, paused }: { opening: Opening; p
         shadows="percentage"
       >
         <Suspense fallback={null}>
-          <Home focus={focus.current} />
-          <Delivery active={s.zone} />
+          <Home focus={focus.current} destroyed={!!mission} paused={paused} />
+          <Delivery active={s.zone} ruins={!!mission} />
           <Actors state={s} paused={paused} focus={focus.current} />
           <Ready onReady={ready} />
         </Suspense>
       </Canvas>
       {!loaded ? (
-        <div className="loading">Opening Juniper House…</div>
+        <div className="loading">{mission ? 'Entering the ruins…' : 'Opening Juniper House…'}</div>
       ) : (
         <>
           <div className={'countdown ' + (seconds <= 10 ? 'urgent' : '')}>{seconds}</div>
+          {mission && (
+            <div className="mission-health">
+              {nameFor(SURVIVOR_IDS[mission.actorId - 1])} · ♥ {mission.health}
+            </div>
+          )}
+          {mission && (
+            <div className="mission-tool">
+              {!!mission.gear && <img alt="" src={icons[mission.gear - 1]} />}
+              {mission.gear ? ITEM_NAMES[mission.gear] + ' · ' : ''}Click ·{' '}
+              {[3, 7, 8].includes(mission.gear) ? 'Use' : 'Defend'}
+            </div>
+          )}
           <div className="carry">
             {s.slots.map((id, i) =>
               id > 100 ? (
@@ -418,19 +491,31 @@ export default function Scavenging({ opening: s, paused }: { opening: Opening; p
           </div>
           <div className="scavenge-hint" role="status">
             {notice ||
-              (s.zone
-                ? carryingPerson
-                  ? 'F — Shelter survivors & supplies'
-                  : 'F — Deposit supplies'
-                : s.nearby > 100
-                  ? 'E — Pick up ' + companionName(s.nearby) + ' (2 slots)'
-                  : seconds <= 10 && used
+              (mission
+                ? s.zone
+                  ? 'F — Return to bunker'
+                  : seconds <= 10
                     ? 'Back to the hatch! ' + direction
                     : near
-                      ? 'E — Pick up ' + ITEM_NAMES[near.itemId]
-                      : seconds <= 10
-                        ? 'Back to the hatch! ' + direction
-                        : '')}
+                      ? mission.crates.includes(near.id)
+                        ? near.id % 1000 === 99
+                          ? 'E — Inspect storage'
+                          : 'E — Search crate'
+                        : 'E — Pick up ' + ITEM_NAMES[near.itemId]
+                      : ''
+                : s.zone
+                  ? carryingPerson
+                    ? 'F — Shelter survivors & supplies'
+                    : 'F — Deposit supplies'
+                  : s.nearby > 100
+                    ? 'E — Pick up ' + companionName(s.nearby) + ' (2 slots)'
+                    : seconds <= 10 && used
+                      ? 'Back to the hatch! ' + direction
+                      : near
+                        ? 'E — Pick up ' + ITEM_NAMES[near.itemId]
+                        : seconds <= 10
+                          ? 'Back to the hatch! ' + direction
+                          : '')}
           </div>
         </>
       )}

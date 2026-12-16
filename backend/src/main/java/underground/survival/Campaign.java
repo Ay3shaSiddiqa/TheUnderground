@@ -70,16 +70,26 @@ public final class Campaign implements Serializable {
     }
 
     private void settle() {
-        var result = trip.result();
+        var result = opening!=null ? opening.result() : trip.result();
         if (ruins == null) {
             arrive(result.rescued(), result.loot(), World.destroyed(trip.world(), save.seed()));
         } else {
             var game = new SurvivalGame(save);
+            int wear = opening!=null && opening.worn() ? opening.view().mission().gear() : 0;
+            boolean fatigued = opening!=null && opening.fatigued();
             game.finishExpedition(result, false);
+            if(result.safe())game.afterTrip(result.survivorId(), fatigued, wear);
             save = game.save();
             var s = save.survivors().get(result.survivorId()-1);
             report = s.name() + (s.alive() ? s.injured() ? " limped back through the hatch." :
                     " returned from the ruins." : " never came back. We left the stool empty.");
+            if (opening!=null && !s.alive()) {
+                report = s.name() + (result.timedOut() ? " missed the return window." : " was lost in the ruins.") + " Nothing came back.";
+            }
+            if (opening!=null && s.alive()) {
+                report += " Health " + s.health() + "/100." + (fatigued?" Exhausted.":"")
+                        + (wear!=0?" Equipment damaged.":"");
+            }
             recovered = result.loot();
             if (s.alive()) tripsReturned++;
             else tripsLost++;
@@ -88,6 +98,7 @@ public final class Campaign implements Serializable {
             record(report);
         }
         trip = null;
+        opening = null;
     }
 
     private void tick(long now) {
@@ -97,6 +108,7 @@ public final class Campaign implements Serializable {
             opening.advance(Math.max(0,now-tickTime));
             tickTime=Math.max(now,tickTime);
             if(opening.finished()){
+                if(opening.expedition()){settle();return;}
                 arrive(opening.rescuedIds(), opening.view().deposited(), opening.ruins(save.seed()));
                 opening=null;
             }
@@ -161,7 +173,11 @@ public final class Campaign implements Serializable {
             switch(op){
                 case "move" -> opening.move(number(args,"x"),number(args,"z"),"1".equals(args.get("run")));
                 case "take" -> opening.take(number(args,"id"));
-                case "deposit" -> opening.deposit();
+                case "deposit" -> {
+                    opening.deposit();
+                    if(opening.finished())settle();
+                }
+                case "use" -> opening.use();
                 default -> throw new IllegalArgumentException("Invalid scavenging action");
             }
             return;
@@ -217,7 +233,9 @@ public final class Campaign implements Serializable {
                 game.beginExpedition(id,gear);
                 tripsStarted++;
                 ruins.advance(day);
-                trip=new Exploration(ruins,false,id,save.survivors().get(id-1).health(),gear);
+                int health = save.survivors().get(id-1).health();
+                if ("grid".equals(args.get("layout"))) trip=new Exploration(ruins,false,id,health,gear);
+                else opening=new Scavenge(save.seed(),day,id,health,gear);
                 lastTrip=day;
                 tickTime=now;
             }
@@ -250,7 +268,7 @@ public final class Campaign implements Serializable {
                 String[] log, int lastTrip, String report, int[] recovered, int[] changes, int patient) {}
     public View view(){
         return new View(revision, paused,save==null?0:save.schedule().day(),save==null?null:save.ending(),
-                save==null?List.of():save.survivors(),save==null || opening!=null?List.of():save.items(),
+                save==null?List.of():save.survivors(),save==null || (opening!=null && !opening.expedition())?List.of():save.items(),
                 save==null?List.of():save.schedule().history().stream().filter(e -> e.day()==save.schedule().day()).map(this::incident).toList(),trip==null?null:trip.view(),opening==null?null:opening.view(),
                 log,lastTrip,report,recovered,changes,save==null?0:save.schedule().patient());
     }

@@ -56,6 +56,30 @@
   width: 3.2em;
   display: flex;
   justify-content: center;
-  gap: .25em;
+  gap: 0.25em;
   border-style: solid;
+}
+.expedition-3d :is(.mission-health, .mission-tool) {
+  position: absolute;
+  pointer-events: none;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.14em #231407;
+  text-shadow: 0 0.1em 0.1em #150500;
+  font-size: 0.94em;
+}
+.mission-health {
+  top: 4%;
+  left: 3%;
+}
+.mission-tool {
+  bottom: 4%;
+  right: 3%;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.mission-tool img {
+  width: 1.6em;
+  height: 1.6em;
+  object-fit: contain;
 }

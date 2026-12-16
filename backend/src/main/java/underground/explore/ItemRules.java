@@ -8,6 +8,13 @@ import underground.survival.Item;
 public final class ItemRules {
     private ItemRules() {}
 
+    public static boolean expeditionKit(int id) {
+        return switch(Item.byId(id)) {
+            case MEDKIT, GAS_MASK, GUN, AXE, RADIO, MAP, FLASHLIGHT, SUITCASE -> true;
+            default -> false;
+        };
+    }
+
     // Frozen v1 Item IDs (1 to 15)
     public static final int FOOD = Item.FOOD.id;
     public static final int WATER = Item.WATER.id;

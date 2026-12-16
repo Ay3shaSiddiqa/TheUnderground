@@ -151,15 +151,21 @@ public final class SurvivalGame {
         s.sick = s.injured = false;
     }
 
+    void afterTrip(int id,boolean fatigued,int wornItem) {
+        roster.find(id).fatigued=fatigued;
+        if(wornItem!=0)inventory.damage(wornItem);
+    }
+
     public ExpeditionTicket beginExpedition(int id, int[] gear) {
         gear = ItemRules.quantities(gear);
         checkDay(day);
         var s = roster.find(id);
         if (s.away || s.sick || s.injured || EventScheduler.exhausted(s) || returnDay != 0 || day>=30)
             throw new IllegalArgumentException("Explorer unavailable");
+        if(Arrays.stream(gear).sum()>1)throw new IllegalArgumentException("Choose one expedition item");
         int slots = 0;
         for (int i=1;i<=15;i++) if (gear[i]!=0) {
-            if (gear[i]!=1 || i<3 || !inventory.usable(i)) throw new IllegalArgumentException("Equipment unavailable");
+            if (gear[i]!=1 || !ItemRules.expeditionKit(i) || !inventory.usable(i)) throw new IllegalArgumentException("Equipment unavailable");
             slots += Item.byId(i).slots;
         }
         if (slots > (gear[13]==1 ? 8:4)) throw new IllegalArgumentException("Bag full");

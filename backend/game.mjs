@@ -35,6 +35,7 @@ run('javac', ['--release', '21', '-d', dir, ...files])
 if (test) {
   for (const name of [
     'explore.ExplorationChecks',
+    'explore.RuinsChecks',
     'explore.ScavengeChecks',
     'survival.SurvivalChecks',
     'server.CoreIntegrationChecks',

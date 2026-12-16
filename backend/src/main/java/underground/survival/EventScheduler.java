@@ -126,7 +126,7 @@ public final class EventScheduler {
         };
     }
 
-    static boolean exhausted(Survivor s) { return s.health <= 40 || s.thirst >= 75 || s.hunger >= 80; }
+    static boolean exhausted(Survivor s) { return s.fatigued || s.health <= 40 || s.thirst >= 75 || s.hunger >= 80; }
     private static boolean vulnerable(Survivor s) {
         return s.sick || s.injured || s.health < 75 || s.thirst >= 50 || s.hunger >= 60 || exhausted(s);
     }

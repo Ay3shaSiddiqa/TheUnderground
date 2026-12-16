@@ -7,16 +7,19 @@ import static underground.explore.ItemRules.*;
 /** Continuous house movement in Juniper metres. The browser sends directions only. */
 public final class Scavenge implements Serializable {
     private static final long serialVersionUID = 1L;
-    private static final double RADIUS=.344, REACH=1.38;
+    static final double RADIUS=.344, REACH=1.38;
     public record Spot(int id,int itemId,double x,double y,double z) implements Serializable {}
     public record Person(int id,double x,double z,double yaw) {}
     private static final List<Person> PEOPLE=List.of(
         new Person(2,5.19,2.30,-.6), new Person(3,12.57,2.12,-.68), new Person(4,17.96,2.38,.38));
+    public record Enemy(int id,double x,double z,double yaw,String mode) {}
+    public record Mission(int actorId,int health,int gear,List<Integer> crates,List<Enemy> enemies,int uses) {}
     public record View(double x,double z,double vx,double vz,int remainingMs,boolean ready,
                        int[] slots,int capacity,int[] deposited,List<Spot> loot,List<Person> people,
-                       int[] rescued,int nearby,boolean zone,String notice,int action) {}
+                       int[] rescued,int nearby,boolean zone,String notice,int action,Mission mission) {}
     private final ArrayList<Spot> loot=new ArrayList<>();
-    private final CarryBag bag=new CarryBag(new int[16]);
+    private final CarryBag bag;
+    private RuinsRun mission;
     private final int[] deposited=new int[16];
     private boolean[] rescued = new boolean[5];
 
@@ -28,13 +31,20 @@ public final class Scavenge implements Serializable {
     public int[] rescuedIds(){
         return java.util.stream.IntStream.rangeClosed(1,4).filter(i -> i==1 || rescued[i]).toArray();
     }
-    private boolean waiting(Person p){return !rescued[p.id] && !bag.has(100+p.id);}
+    private boolean waiting(Person p){return mission==null && !rescued[p.id] && !bag.has(100+p.id);}
     private int remaining=60000,dx,dz,action;
     private boolean ready,running;
     private String notice="";
     private double x=15.92,z=6.62,vx,vz;
 
+    public Scavenge(long seed,int day,int actor,int health,int[] gear) {
+        bag=new CarryBag(gear);
+        mission=new RuinsRun(seed,day,actor,health,gear,loot);
+        remaining=mission.duration;
+    }
+
     public Scavenge(long seed) {
+        bag=new CarryBag(new int[16]);
         Random rng=new Random(seed);
         // Coordinates are support surfaces (x,y,z), with the base of each icon on the surface.
         place(rng,new int[]{RADIO,BOARD,CARDS}, new double[][]{
@@ -63,6 +73,7 @@ public final class Scavenge implements Serializable {
     }
 
     boolean clear(double x,double z) {
+        if(mission!=null)return RuinsRun.clear(x,z,RADIUS);
         if(x<RADIUS || z<RADIUS || x>20-RADIUS || z>12.5-RADIUS)return false;
         for(double[] box:JuniperBounds.BOXES){
             double u=Math.max(0,Math.abs(x-box[0])-box[2]/2);
@@ -110,6 +121,10 @@ public final class Scavenge implements Serializable {
             if(clear(x+vx*dt,z))x+=vx*dt;else vx=0;
             if(clear(x,z+vz*dt))z+=vz*dt;
             else {vz=0;slideAtDoor(dt);}
+            if(mission!=null){
+                mission.tick(step,x,z);
+                if(mission.dead()){remaining=0;break;}
+            }
             ms-=step;
         }
         if(finished())stop();
@@ -132,7 +147,7 @@ public final class Scavenge implements Serializable {
         double distance=Double.MAX_VALUE;
         for(var p:loot){
             double d=Math.hypot(x-p.x,z-p.z);
-            if(d<distance && accessible(x,z,p)){distance=d;best=p;}
+            if(d<distance && (mission==null ? accessible(x,z,p) : d<=REACH && RuinsRun.visible(x,z,p.x,p.z))){distance=d;best=p;}
         }
         // A person may be standing beside a small item. Prefer them on near ties.
         for(var person:PEOPLE){
@@ -146,17 +161,21 @@ public final class Scavenge implements Serializable {
     }
     private boolean zone(){return Math.abs(x-16.42)<=.78 && Math.abs(z-6.43)<=.90;}
     public void take(int target){
+        if(!ready || finished())return;
         var p=nearest(x,z);
         action++;
         if(p==null || p.id!=target){notice="Move closer";return;}
+        if(mission!=null && mission.open(target)){notice="Crate opened";return;}
         if(!bag.add(p.itemId)){notice="Hands full";return;}
         if(p.itemId<=15)loot.remove(p);
         notice="Picked up";
     }
     public void deposit(){
+        if(!ready || finished())return;
         action++;
         if(!zone()){notice="Return to the hatch";return;}
-        if(bag.used()==0){notice="Empty hands";return;}
+        if(mission!=null){mission.safe=true;remaining=0;stop();}
+        if(bag.used()==0 && mission==null){notice="Empty hands";return;}
         boolean carryingPerson=PEOPLE.stream().anyMatch(p->bag.has(100+p.id));
         bag.deposit(deposited,rescued);
         notice=carryingPerson?"Rescue complete":"Supplies deposited";
@@ -165,7 +184,21 @@ public final class Scavenge implements Serializable {
         var p=nearest(x,z);
         int[] slots=bag.slots();
         return new View(x,z,vx,vz,remaining,ready,slots,slots.length,deposited.clone(),
-                List.copyOf(loot),PEOPLE.stream().filter(this::waiting).toList(),rescuedIds(),p==null?0:p.id,zone(),notice,action);
+                List.copyOf(loot),PEOPLE.stream().filter(this::waiting).toList(),rescuedIds(),p==null?0:p.id,zone(),notice,action,mission==null?null:mission.view());
+    }
+    public void use(){
+        if(!ready || mission==null || finished())throw new IllegalStateException("No active expedition");
+        String message=mission.use(x,z,bag,loot);
+        if(message!=null){action++;notice=message;}
+    }
+    public boolean expedition(){return mission!=null;}
+    public boolean worn(){return mission.worn();}
+    public boolean fatigued(){return mission.elapsed()>=mission.duration*2/3;}
+    public Exploration.Result result(){
+        if(!expedition() || !finished())throw new IllegalStateException("Expedition incomplete");
+        var m=mission.view();
+        return new Exploration.Result(m.actorId(),m.health(),mission.safe?deposited.clone():new int[16],
+                mission.safe?bag.gear():new int[16],new int[0],mission.safe,!mission.safe && !mission.dead());
     }
     public World ruins(long seed){
         // Project remaining units onto the persistent expedition grid before applying blast loss.
