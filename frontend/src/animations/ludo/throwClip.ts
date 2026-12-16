@@ -3,13 +3,13 @@ import { diePose, handAngle, period, settled } from './throwMotion.ts'
 
 // Bake the ballistic segments once. Include impact times so interpolation
 // never rounds off a landing. Quaternions keep both tumbling axes continuous.
-export function throwClip(x:number,y:number) {
+export function throwClip(x:number,y:number,animatedWrist=true) {
   const times=Array.from({length:Math.round(settled*100)+1},(_,i)=>i/100)
   const angles=times.map(handAngle)
-  const tracks:KeyframeTrack[]=[
+  const tracks:KeyframeTrack[]=animatedWrist ? [
     new NumberKeyframeTrack('thrower.morphTargetInfluences[0]',times,angles.map(Math.sin)),
     new NumberKeyframeTrack('thrower.morphTargetInfluences[1]',times,angles.map(a=>1-Math.cos(a))),
-  ]
+  ] : []
   for(const i of [0,1]){
     const frames=times.map(t=>diePose(t,i,x,y))
     const rotations=frames.flatMap(p=>new Quaternion().setFromEuler(new Euler(p.rx,p.ry,p.rz)).toArray())

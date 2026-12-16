@@ -7,7 +7,7 @@ import type { BunkerVisualState } from '../types/scene.types'
 import { exhaustionScenario } from '../mocks/exhaustionScenario'
 import type { MockCharacterStatus } from '../mocks/exhaustionScenario'
 const idleCharacters = () => exhaustionScenario.characters.map(c => ({ ...c, visualState: 'IDLE_SITTING' as CharacterVisualState }))
-let snapshot: { cardLoop: boolean; cardRevision: number; diceLoop: boolean; diceRevision: number; ratLoop: boolean; ratRevision: number; characters: MockCharacterStatus[]; paused: boolean; scene: BunkerVisualState; sprayActive: boolean; sprayLoop: boolean; sprayRevision: number; treatmentLoop: boolean; treatmentRevision: number } = { cardLoop: true, cardRevision: 0, diceLoop: true, diceRevision: 0, ratLoop: true, ratRevision: 0, characters: idleCharacters(), paused: false, scene: import.meta.env.DEV ? 'USING_RADIO' : 'IDLE_SITTING', sprayActive: false, sprayLoop: true, sprayRevision: 0, treatmentLoop: true, treatmentRevision: 0 }
+let snapshot: { cardLoop: boolean; cardRevision: number; diceLoop: boolean; diceRevision: number; ratLoop: boolean; ratRevision: number; characters: MockCharacterStatus[]; paused: boolean; scene: BunkerVisualState; sprayActive: boolean; sprayLoop: boolean; sprayRevision: number; treatmentLoop: boolean; treatmentRevision: number } = { cardLoop: true, cardRevision: 0, diceLoop: true, diceRevision: 0, ratLoop: true, ratRevision: 0, characters: idleCharacters(), paused: false, scene: 'IDLE_SITTING', sprayActive: false, sprayLoop: true, sprayRevision: 0, treatmentLoop: true, treatmentRevision: 0 }
 let beforeMap: typeof snapshot | null = null
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach(listener => listener())

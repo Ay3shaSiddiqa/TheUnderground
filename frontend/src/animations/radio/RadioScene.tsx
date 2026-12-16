@@ -1,3 +1,4 @@
+import type { Cast } from '../../scenes/bunker/useBunkerCast'
 import { useClip, channels } from '../playback'
 import { useLoader } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
@@ -17,7 +18,7 @@ function Sprite({ name, x, y, scale, order }: {
   const texture = useArtworkTexture(url(name))
   const width = texture.image.naturalWidth * scale
   const height = texture.image.naturalHeight * scale
-  return <group name={'radio-' + name} position={[x + width/2, -y - height/2, order/10]}>
+  return <group userData={{characterName:name.split('-')[0]}} name={'radio-' + name} position={[x + width/2, -y - height/2, order/10]}>
     <CharacterSprite texture={texture} width={width} height={height} renderOrder={order}/>
   </group>
 }
@@ -34,7 +35,7 @@ const tuning=channels('Find station',4.25,{
   turn:[[0,0],[.96,1],[1.25,1],[1.58,.69],[1.92,.76],[2.77,-1],[3.05,-1],[3.39,-.56],[3.58,-.67],[4.18,0],[4.25,0]]
 })
 
-function Tuning() {
+function Tuning({hand}:{hand:boolean}) {
   const texture = useArtworkTexture(url('grip'))
   const needle = useRef<Group>(null)
   const rig = useMemo(() => {
@@ -65,27 +66,27 @@ function Tuning() {
     <group ref={needle} name="radio-frequency">
       <Sprite name="needle" x={radio.x + 321*radio.scale} y={radio.y + 247*radio.scale} scale={radio.scale} order={36}/>
     </group>
-    <mesh name="radio-tuning-hand" geometry={rig.geometry} position={[dialX,-dialY,4]} scale={areeba.scale} renderOrder={40}>
+    {hand && <mesh userData={{characterName:'areeba'}} name="radio-tuning-hand" geometry={rig.geometry} position={[dialX,-dialY,4]} scale={areeba.scale} renderOrder={40}>
       <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} alphaTest={.1}/>
-    </mesh>
+    </mesh>}
   </>
 }
 
-export function RadioScene() {
+export function RadioScene({cast}:{cast:Cast}) {
   return <group name="radio-event" position={[-835,470.5,0]}>
-    {[[374,841,70],[677,809,87],[927,809,86],[1153,836,66],[589,648,98]].map(([x,y,r]) =>
+    {([['areeba',374,841,70],['hamza',677,809,87],['ahsan',927,809,86],['riya',1153,836,66],[null,589,648,98]] as const).map(([owner,x,y,r]) => (!owner || cast.has(owner)) &&
       <mesh key={x} position={[x,-y,1]} scale={[r,5,1]} renderOrder={y===648 ? 32 : 5}>
         <circleGeometry args={[1,32]}/>
         <meshBasicMaterial color="#291b13" opacity={.38} transparent depthWrite={false} toneMapped={false}/>
       </mesh>)}
-    <Sprite name="hamza" {...hamza} order={10}/>
-    <Sprite name="ahsan" {...ahsan} order={10}/>
-    <Sprite name="areeba" {...areeba} order={15}/>
-    <Sprite name="riya" {...riya} order={15}/>
-    <Sprite name="hamza-arms" {...hamza} order={30}/>
-    <Sprite name="ahsan-arms" {...ahsan} order={30}/>
-    <Sprite name="riya-hands" {...riya} order={31}/>
+    {cast.has('hamza') && <Sprite name="hamza" {...hamza} order={10}/>}
+    {cast.has('ahsan') && <Sprite name="ahsan" {...ahsan} order={10}/>}
+    {cast.has('areeba') && <Sprite name="areeba" {...areeba} order={15}/>}
+    {cast.has('riya') && <Sprite name="riya" {...riya} order={15}/>}
+    {cast.has('hamza') && <Sprite name="hamza-arms" {...hamza} order={30}/>}
+    {cast.has('ahsan') && <Sprite name="ahsan-arms" {...ahsan} order={30}/>}
+    {cast.has('riya') && <Sprite name="riya-hands" {...riya} order={31}/>}
     <Sprite name="case" {...radio} order={35}/>
-    <Tuning/>
+    <Tuning hand={cast.has('areeba')}/>
   </group>
 }

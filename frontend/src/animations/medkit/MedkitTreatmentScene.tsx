@@ -1,3 +1,4 @@
+import type { Cast } from '../../scenes/bunker/useBunkerCast'
 import { useLoader } from '@react-three/fiber'
 import { TextureLoader } from 'three'
 import { CharacterSprite } from '../../components/characters/CharacterSprite'
@@ -14,23 +15,23 @@ files.forEach(file => useLoader.preload(TextureLoader, '/assets/medkit/'+file+'.
 function Artwork({ file, x, y, scale, order }: {file:string; x:number; y:number; scale:number; order:number}) {
   const texture = useArtworkTexture('/assets/'+file+'.png')
   const width = texture.image.width*scale, height = texture.image.height*scale
-  return <group position={[x+width/2,-y-height/2,order/10]}>
+  return <group userData={{characterName:file==="medkit/watcher"?"riya":file.startsWith("radio/ahsan")?"ahsan":undefined}} position={[x+width/2,-y-height/2,order/10]}>
     <CharacterSprite texture={texture} width={width} height={height} renderOrder={order}/>
   </group>
 }
 
-export function MedkitTreatmentScene({scene,dimensions}: {scene:Treatment; dimensions:ImageDimensions}) {
+export function MedkitTreatmentScene({cast,scene,dimensions}: {cast:Cast; scene:Treatment; dimensions:ImageDimensions}) {
   const { treatmentRevision, treatmentLoop } = useCharacterState()
   const treatingAreeba = scene === 'MEDKIT_AREEBA'
   const kitX = treatingAreeba ? 984 : 836
   return <group name="medkit-treatment">
-    {!treatingAreeba && <BunkerEventSprite name="areeba" dimensions={dimensions} order={15}/>}
-    {scene !== 'MEDKIT_HAMZA' && <group position={[treatingAreeba ? 262 : 0,0,0]}>
+    {!treatingAreeba && cast.has('areeba') && <BunkerEventSprite name="areeba" dimensions={dimensions} order={15}/>}
+    {scene !== 'MEDKIT_HAMZA' && cast.has('hamza') && <group position={[treatingAreeba ? 262 : 0,0,0]}>
       <BunkerEventSprite name="hamza" dimensions={dimensions} scale={1.25} order={10}/>
     </group>}
     <group position={[-dimensions.width/2,dimensions.height/2,0]}>
-      {scene === 'MEDKIT_HAMZA' && <Artwork file="medkit/watcher" x={518} y={422} scale={.60} order={10}/>}
-      {treatingAreeba && <group position={[755,0,0]} scale={[-1,1,1]}>
+      {scene === 'MEDKIT_HAMZA' && cast.has('riya') && <Artwork file="medkit/watcher" x={518} y={422} scale={.60} order={10}/>}
+      {treatingAreeba && cast.has('ahsan') && <group position={[755,0,0]} scale={[-1,1,1]}>
         <Artwork file="radio/ahsan" x={0} y={410} scale={.625} order={10}/>
         <Artwork file="radio/ahsan-arms" x={0} y={410} scale={.625} order={30}/>
       </group>}
@@ -38,7 +39,7 @@ export function MedkitTreatmentScene({scene,dimensions}: {scene:Treatment; dimen
         <circleGeometry args={[1,40]}/><meshBasicMaterial transparent opacity={.35} color="#301509" depthWrite={false}/>
       </mesh>
       <Artwork file="medkit/kit" x={kitX} y={542} scale={.24} order={32}/>
-      <BandageWrappingAnimation key={treatmentRevision} scene={scene} loop={treatmentLoop}/>
+      <BandageWrappingAnimation cast={cast} key={treatmentRevision} scene={scene} loop={treatmentLoop}/>
     </group>
   </group>
 }

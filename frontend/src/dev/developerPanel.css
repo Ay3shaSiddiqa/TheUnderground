@@ -24,3 +24,5 @@
 }
 #scene-picker > button:first-child { margin-top: 0; }
 #scene-picker fieldset { margin-bottom: 0; }
+
+.notebook-preview input[type=number]{width:55px;background:#3b3025;color:#eee4d3;border:1px solid #79644a;padding:4px}.notebook-preview .nb-dev-row{display:flex;gap:4px}.notebook-preview .nb-dev-row button{flex:1}.notebook-preview select{max-width:170px}.notebook-preview label{min-height:25px}
