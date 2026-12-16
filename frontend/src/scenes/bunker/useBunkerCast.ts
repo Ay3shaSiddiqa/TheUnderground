@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { isTreatment, treatments } from '../../animations/medkit/treatments'
 import { eligible, type SurvivorId } from '../../notebook/model'
-import { useNotebook } from '../../notebook/service'
+import { useNotebook } from '../../notebook/runtime'
 import { useCharacterState } from '../../state/characterStore'
 
 export type Cast = ReadonlySet<SurvivorId>

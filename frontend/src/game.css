@@ -1,0 +1,343 @@
+@import '@fontsource/just-me-again-down-here/latin-400.css';
+#root {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.stage {
+  width: min(100vw, 177.77778dvh);
+  aspect-ratio: 16/9;
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  font-family: 'Patrick Hand', cursive;
+  color: #ffe2a4;
+  background-size: cover;
+}
+.stage button,
+.shade button,
+.pause {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  padding: 0.15em 0.48em;
+}
+.stage button:hover,
+.shade button:hover {
+  color: #b83210;
+  text-decoration: underline;
+}
+.introduction {
+  background: url('/assets/house/starting-scene.webp') center / cover no-repeat;
+}
+.introduction button,
+.introduction button:hover {
+  color: #ffedba;
+  text-decoration: none;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .105em #251409;
+  text-shadow: .035em .065em .06em #190d06;
+}
+.introduction .start-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding: 0 0 3.6cqw;
+  font: 400 4.6cqw/1 'Patrick Hand', cursive;
+}
+.introduction .save-action {
+  position: absolute;
+  bottom: .6cqw;
+  font-size: 2cqw;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .start-scene span {
+    animation: start-blink 2.8s ease-in-out infinite;
+  }
+  @keyframes start-blink {
+    0%, 18%, 100% { opacity: 1; }
+    59% { opacity: .28; }
+  }
+}
+.results button {
+  background: #f8c077;
+  color: #311404;
+  clip-path: polygon(2% 6%, 99% 1%, 97% 21%, 100% 41%, 98% 96%, 35% 93%, 0 100%, 2% 67%, 0 30%);
+  margin-inline: 0.3em;
+}
+.shade,
+.loading {
+  position: fixed;
+  inset: 0;
+  background: #100601bd;
+  display: grid;
+  place-items: center;
+  z-index: 500;
+  font-family: 'Patrick Hand';
+  color: #ffeab9;
+}
+.paper {
+  --w: min(66dvh, 95vw);
+  width: var(--w);
+  aspect-ratio: 720/1024;
+  background: url('/assets/ui/journal/book.webp') center/contain no-repeat;
+  box-sizing: border-box;
+  padding: calc(0.17 * var(--w)) calc(0.21 * var(--w)) calc(0.2 * var(--w)) calc(0.18 * var(--w));
+  color: #321808;
+  font-size: calc(0.048 * var(--w));
+  line-height: 1.12;
+  text-align: center;
+  filter: drop-shadow(0 8px 12px #1b0808);
+}
+.paper h2 {
+  font: 1.85em/1 'Just Me Again Down Here';
+  margin: 0 0 0.4em;
+}
+.paper p {
+  margin: 0.7em 0;
+}
+.paper button {
+  display: block;
+  margin: 0.4em auto;
+  color: #852506;
+  font-size: 1.18em;
+}
+.paper label {
+  display: flex;
+  text-transform: capitalize;
+  justify-content: space-between;
+  margin: 1em 0;
+}
+.paper input {
+  width: 52%;
+  accent-color: #80320a;
+}
+.log {
+  height: 72%;
+  overflow: auto;
+  font-size: 0.83em;
+}
+.pause {
+  position: absolute;
+  right: 1.2vw;
+  top: 1.5vh;
+  z-index: 150;
+  color: #ffdda0;
+  font: bold 3.1vmin serif;
+  text-shadow: 0 2px 3px black;
+}
+.dawn {
+  background-image:
+    linear-gradient(90deg, #0f0805ee 0%, #150600c9 38%, #20100200 75%), url('/assets/house/dawn.webp');
+  justify-items: start;
+}
+.forgotten {
+  background-image:
+    linear-gradient(90deg, #0f0805fa, #10040077), url('/assets/environments/bunker/bunker-background.png');
+}
+.results {
+  margin-left: 6cqw;
+  width: 43cqw;
+  font-size: 2.1cqw;
+  text-shadow: 0 0.15em #180700;
+}
+.results h1 {
+  font: normal 6.6cqw/1 'Just Me Again Down Here';
+  margin: 0.2em 0;
+}
+.results button {
+  margin: 1.4em 0.6em 0 0;
+}
+.dawn > img {
+  position: absolute;
+  bottom: 6%;
+  filter: drop-shadow(0.4cqw 0.7cqw 0.24cqw #291301aa);
+}
+.house {
+  background: radial-gradient(ellipse at 40% 55%, #693a21, #180c06 81%);
+  display: flex;
+  font-size: 1.82cqw;
+}
+.rooms {
+  position: relative;
+  width: 77%;
+  height: 96%;
+  margin-left: 1.1%;
+  filter: drop-shadow(0 1cqw 0.7cqw #100703);
+}
+.floor {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.rooms img,
+.hatch-mark {
+  position: absolute;
+  translate: -50% -50%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0.2cqw 0.33cqw 0.14cqw #150901bb);
+}
+.rooms .furniture {
+  height: 14%;
+  max-width: 10%;
+  width: auto;
+}
+.rooms .sofa {
+  max-width: 12%;
+}
+.fixture {
+  width: 5%;
+  height: 9%;
+}
+.wreck {
+  width: 3.8%;
+  opacity: 0.74;
+}
+.exit {
+  width: 6.2%;
+}
+.hatch-mark {
+  color: #ffde7d;
+  font-size: 1.5cqw;
+  translate: -50% 85%;
+  text-shadow: 1px 2px black;
+}
+.loot {
+  width: 4.45%;
+  height: 6.3%;
+}
+.rooms .close {
+  filter: drop-shadow(0 0 2px white) drop-shadow(0 0 6px #ffdf40);
+}
+.rooms .friend {
+  height: 11%;
+  width: 6%;
+  translate: -50% -72%;
+}
+.actor,
+.enemy {
+  width: 6%;
+  height: 12%;
+  transition:
+    left 0.16s linear,
+    top 0.16s linear;
+}
+.rooms .actor {
+  translate: -50% -75%;
+  filter: drop-shadow(0 0 1px white) drop-shadow(0 0 5px #ffcb67);
+}
+.enemy {
+  width: 4.8%;
+  height: 7%;
+  transition-duration: 0.35s;
+}
+.rooms .ATTACKING {
+  filter: drop-shadow(0 0 6px #ff4811);
+}
+.house aside {
+  width: 21%;
+  padding: 1%;
+  box-sizing: border-box;
+  text-align: center;
+  line-height: 1.1;
+}
+.house h2 {
+  margin: 1.3cqw 0 0.2cqw;
+  font-weight: normal;
+  font-size: 2.9cqw;
+}
+.watch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 8cqw;
+  height: 8cqw;
+  background: radial-gradient(#ffedb8, #dfa055);
+  color: #2f1104;
+  border-radius: 50%;
+  border: 0.65cqw ridge #b17b46;
+  box-shadow:
+    0 0 0 0.3cqw #1c0c03,
+    0 0.5cqw 0.8cqw #0f0702;
+  margin: auto;
+  font-size: 5.5cqw;
+}
+.watch:before {
+  content: '';
+  position: absolute;
+  top: -2cqw;
+  width: 2.4cqw;
+  height: 1.5cqw;
+  background: #a47448;
+  border: 0.2cqw solid #1e0c02;
+  z-index: -1;
+}
+.urgent {
+  color: #a71c09;
+  box-shadow: 0 0 1.3cqw #e8490a;
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 1cqw 0;
+  gap: 0.3cqw;
+}
+.slots button {
+  padding: 0.23cqw;
+  border: 0.12cqw dashed #bb8d57;
+  border-radius: 15%;
+  height: 4.4cqw;
+  background: #1d0d05;
+}
+.slots img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.slots .chosen {
+  border: 2px solid #ffce43;
+  background: #7a4318;
+}
+.prompt,
+.help {
+  white-space: pre-line;
+  margin-top: 1.5cqw;
+}
+.prompt {
+  color: #ffd05c;
+  font-size: 2.1cqw;
+}
+.help,
+.house aside p {
+  font-size: 1.48cqw;
+  color: #e8bc84;
+}
+.house aside p {
+  height: 2.8em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage:not(.introduction) {
+    animation: light 0.65s ease-out;
+  }
+  @keyframes light {
+    from {
+      filter: brightness(0.25);
+    }
+  }
+}
+.rooms.charted .loot {
+  filter: drop-shadow(0 0 4px #fff693) drop-shadow(0 0 8px #ffc265);
+}
+.rooms.lit .floor {
+  filter: brightness(1.55);
+}
+.rooms .MUTANT {
+  width: 7%;
+  height: 10%;
+  filter: drop-shadow(0 0 6px #b6eb47);
+}

@@ -1,6 +1,7 @@
+import { sound } from '../../sound'
 import type { Cast } from '../../scenes/bunker/useBunkerCast'
 import { useClip } from '../playback'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useLoader } from '@react-three/fiber'
 import { CanvasTexture, LinearFilter, SRGBColorSpace, TextureLoader } from 'three'
 import { CharacterSprite } from '../../components/characters/CharacterSprite'
@@ -8,7 +9,7 @@ import { useArtworkTexture } from '../../hooks/useArtworkTexture'
 import { useCharacterState } from '../../state/characterStore'
 import type { ImageDimensions } from '../../types/scene.types'
 import { drawRat } from './rat'
-import { catchClip, squeak, squeakAt } from './reaction'
+import { catchClip, squeakAt } from './reaction'
 
 const sheet='/assets/rat-catcher/cast.png'
 useLoader.preload(TextureLoader,sheet)
@@ -71,16 +72,9 @@ function makeAction(image:HTMLImageElement,rat:HTMLImageElement,withCatcher:bool
 function Catch({loop,image,withCatcher}:{withCatcher:boolean;loop:boolean;image:HTMLImageElement}) {
   const rat=useArtworkTexture(ratUrl)
   const rig=useMemo(()=>makeAction(image,rat.image,withCatcher),[image,rat,withCatcher])
-  const sound=useRef<AudioContext|null>(null)
-  useEffect(()=>{
-    if(window.AudioContext) sound.current=new AudioContext()
-    return ()=>{
-      rig.texture.dispose()
-      void sound.current?.close()
-    }
-  },[rig])
+  useEffect(()=>()=>rig.texture.dispose(),[rig])
   useClip(catchClip,{loop,sample:(pose,time,previous)=>{
-    if(previous<squeakAt && time>=squeakAt && sound.current) squeak(sound.current)
+    if(previous<squeakAt && time>=squeakAt) {sound('cage');sound('rat')}
     if(time<previous || (time>=.38 && previous<=4.18)) rig.draw(pose)
   }})
   return <group userData={{characterName:withCatcher?"areeba":undefined}} position={[1080,-690,4]}>

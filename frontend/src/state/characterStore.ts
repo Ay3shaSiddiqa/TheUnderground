@@ -33,6 +33,10 @@ export const characterStore = {
     snapshot = { ...snapshot, treatmentLoop }
     emit()
   },
+  wrestle() {
+    snapshot = { ...snapshot, scene: 'ARM_WRESTLING', paused: false, sprayActive: false }
+    emit()
+  },
   pickCard() {
     snapshot = { ...snapshot, scene: 'PLAYING_CARDS', paused: false, sprayActive: false, cardRevision: snapshot.cardRevision + 1 }
     emit()

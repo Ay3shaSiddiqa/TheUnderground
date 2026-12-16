@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { causeOfDeath, notebookStore, useNotebook } from './notebook/service'
+import { causeOfDeath, notebookStore, useNotebook } from './notebook/runtime'
 import { SURVIVOR_IDS, type Survivor } from './notebook/model'
 import { characterStore } from './state/characterStore'
 import './game-over.css'
@@ -13,11 +13,16 @@ const paths = {
   cross: 'M9 1H15V9H23V15H15V23H9V15H1V9H9Z',
 }
 function Icon({ kind }: { kind: keyof typeof paths }) {
-  return <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d={paths[kind]} /></svg>
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path fill="currentColor" d={paths[kind]} />
+    </svg>
+  )
 }
 
 function epitaph(s: Survivor) {
   const cause = causeOfDeath(s)
+  if (cause === 'the blast') return 'The hatch closed before ' + s.name + ' reached it.'
   if (cause === 'dehydration') return `Died of dehydration after ${s.daysWithoutWater} days without water.`
   if (cause === 'starvation') return `Died of starvation after ${s.daysWithoutFood} days without food.`
   return cause ? `Died of ${cause}.` : 'Cause of death unknown.'
@@ -30,7 +35,7 @@ function restart() {
 
 export default function GameOver() {
   const { survivors, day } = useNotebook()
-  const finalDay = Math.max(...survivors.map(s => s.deathDay ?? day))
+  const finalDay = Math.max(...survivors.map((s) => s.deathDay ?? day))
   const panel = useRef<HTMLDialogElement>(null)
   const [log, setLog] = useState(false)
   function open(showLog: boolean) {
@@ -40,31 +45,55 @@ export default function GameOver() {
   return (
     <main className="memorial">
       <section className="memorial-scene">
-        <h1 aria-label={`Game over. You survived Day ${finalDay}`}>Day {finalDay}</h1>
-        {survivors.map(s => {
+        <h1 aria-label={`Game over. You survived Day ${finalDay}`}>
+          {finalDay} {finalDay === 1 ? 'day' : 'days'}
+        </h1>
+        {survivors.map((s) => {
           const slot = SURVIVOR_IDS.indexOf(s.id)
           const cause = causeOfDeath(s)
-          return <article key={s.id}>
-            <h2 style={{left: [18.2,39,60.5,81.8][slot]+'%'}}>{s.name}</h2>
-            <div className="epitaph" style={{left: [12.3,36.4,63.3,87.7][slot]+'%'}}>
-              <Icon kind={cause === 'dehydration' ? 'water' : cause === 'starvation' ? 'food' : 'cross'} />
-              <span>{epitaph(s)}</span>
-            </div>
-          </article>
+          return (
+            <article key={s.id}>
+              <h2 style={{ left: [18.2, 39, 60.5, 81.8][slot] + '%' }}>{s.name}</h2>
+              <div className="epitaph" style={{ left: [12.3, 36.4, 63.3, 87.7][slot] + '%' }}>
+                <Icon kind={cause === 'dehydration' ? 'water' : cause === 'starvation' ? 'food' : 'cross'} />
+                <span>{epitaph(s)}</span>
+              </div>
+            </article>
+          )
         })}
-        <button style={{left:'30.2%'}} onClick={restart}><Icon kind="restart"/>Try Again</button>
-        <button style={{left:'49.7%'}} onClick={()=>open(true)}><Icon kind="log"/>Survival Log</button>
-        <button style={{left:'68.5%'}} onClick={()=>open(false)}><Icon kind="menu"/>Main Menu</button>
+        <button style={{ left: '30.2%' }} onClick={restart}>
+          <Icon kind="restart" />
+          Try Again
+        </button>
+        <button style={{ left: '49.7%' }} onClick={() => open(true)}>
+          <Icon kind="log" />
+          Survival Log
+        </button>
+        <button style={{ left: '68.5%' }} onClick={() => location.assign('/')}>
+          <Icon kind="menu" />
+          Main Menu
+        </button>
       </section>
       <dialog ref={panel} aria-labelledby="journal-heading">
         <h2 id="journal-heading">{log ? 'Survival Log' : 'The Underground'}</h2>
-        {log ? [...survivors].sort((a,b)=>(a.deathDay??day)-(b.deathDay??day)).map(s=>
-          <p key={s.id}>{s.deathDay && `Day ${s.deathDay} · `}{s.name}<br/>{epitaph(s)}</p>
-        ) : <>
-          <button onClick={restart}>New Game</button>
-          <button onClick={()=>setLog(true)}>Survival Log</button>
-        </>}
-        <button onClick={()=>panel.current?.close()}>Back to Results</button>
+        {log ? (
+          [...survivors]
+            .sort((a, b) => (a.deathDay ?? day) - (b.deathDay ?? day))
+            .map((s) => (
+              <p key={s.id}>
+                {s.deathDay && `Day ${s.deathDay} · `}
+                {s.name}
+                <br />
+                {epitaph(s)}
+              </p>
+            ))
+        ) : (
+          <>
+            <button onClick={restart}>New Game</button>
+            <button onClick={() => setLog(true)}>Survival Log</button>
+          </>
+        )}
+        <button onClick={() => panel.current?.close()}>Back to Results</button>
       </dialog>
     </main>
   )

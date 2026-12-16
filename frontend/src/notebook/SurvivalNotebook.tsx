@@ -1,3 +1,4 @@
+import { sound } from '../sound'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { characterStore } from '../state/characterStore'
 import {
@@ -14,7 +15,7 @@ import {
   type Section,
   type SurvivorId,
 } from './model'
-import { notebookStore, useNotebook } from './service'
+import { notebookStore, useNotebook, depart, preview, choosePerson, chooseItem } from './runtime'
 import { ItemIcon, Portrait } from './art'
 import './notebook.css'
 
@@ -22,9 +23,7 @@ const sections: Section[] = ['diary', 'rations', 'expedition', 'events']
 const equipment: ItemId[] = [3, 4, 5, 6, 7, 8, 12, 13]
 const art = '/assets/ui/journal/'
 function Decision({ yes = false }: { yes?: boolean }) {
-  return (
-    <img className="nb-decision" src={art + (yes ? 'yes' : 'no') + '.png'} alt="" draggable={false} />
-  )
+  return <img className="nb-decision" src={art + (yes ? 'yes' : 'no') + '.png'} alt="" draggable={false} />
 }
 const conditionLine = (s: ReturnType<typeof useNotebook>['survivors'][number]) =>
   `${s.name} is ${statusFor(s).toLowerCase()}.`
@@ -75,7 +74,7 @@ function useDiaryPages(entries: DiaryEntry[]) {
           used += h
         }
         if (entry.deltas?.length) {
-          const h = entry.deltas.length * 42 + 10
+          const h = Math.ceil(entry.deltas.length / 4) * 48 + 10
           if (used + h > height && out[out.length - 1].length) {
             out.push([])
             used = 0
@@ -134,14 +133,45 @@ function ResourceRow({ id, count }: { id: ItemId; count: number }) {
 }
 // Return reusable equipment to storage when the scene hands control back.
 let returnTimer: number | undefined
+function skipPlayback() {
+  if (returnTimer === undefined) return
+  window.clearTimeout(returnTimer)
+  returnTimer = undefined
+  characterStore.reset()
+  notebookStore.open()
+}
 function showItemInUse() {
   const scene = characterStore.getSnapshot().scene
+  characterStore.loopCards(false)
+  characterStore.loopDice(false)
+  characterStore.loopTreatment(false)
+  characterStore.loopRat(false)
+  sound(
+    scene.startsWith('MEDKIT')
+      ? 'wrap'
+      : scene === 'PLAYING_CARDS'
+        ? 'slide'
+        : scene === 'ARM_WRESTLING'
+          ? 'creak'
+          : scene === 'USING_RADIO'
+            ? 'radio'
+            : scene === 'BUG_SPRAY'
+              ? 'spray'
+              : scene === 'PLAYING_BOARD_GAMES'
+                ? 'dice'
+                : 'paper',
+  )
   notebookStore.close()
   window.clearTimeout(returnTimer)
-  returnTimer = window.setTimeout(() => {
-    if (characterStore.getSnapshot().scene === scene) characterStore.reset()
-    notebookStore.open()
-  }, 3800)
+  returnTimer = window.setTimeout(
+    () => {
+      returnTimer = undefined
+      if (characterStore.getSnapshot().scene !== scene) return
+      characterStore.reset()
+      notebookStore.open()
+    },
+    scene.startsWith('MEDKIT') || scene === 'RAT_CATCHER' ? 4900 : 3800,
+  )
 }
 
 function RationsPage() {
@@ -166,9 +196,7 @@ function RationsPage() {
                     type="button"
                     key={kind}
                     className={`nb-icon-choice ${selected ? 'selected' : 'muted'}`}
-                    disabled={
-                      !eligible(s) || (!selected && (kind === 'food' ? leftFood : leftWater) <= 0)
-                    }
+                    disabled={!eligible(s) || (!selected && (kind === 'food' ? leftFood : leftWater) <= 0)}
                     onClick={() => notebookStore.selectRation(s.id, kind)}
                     aria-pressed={selected}
                     aria-label={`${selected ? 'Remove' : 'Give'} ${kind} ${selected ? 'from' : 'to'} ${s.name}`}
@@ -259,11 +287,18 @@ function ExpeditionPage() {
             </div>
           ))}
         </div>
-        <p className="nb-expedition-question">Should we prepare an expedition?</p>
+        <p className="nb-expedition-question">
+          {n.travelled
+            ? 'We have already been out today.'
+            : n.day === 30
+              ? 'We are staying for the final call.'
+              : 'Should we prepare an expedition?'}
+        </p>
         <button
           className={`nb-large-item ${trip.preparing ? 'selected' : 'muted'}`}
           onClick={() => notebookStore.prepare()}
           aria-pressed={trip.preparing}
+          disabled={n.travelled || n.day >= 30}
           aria-label="Prepare an expedition"
         >
           <ItemIcon id={13} size={94} />
@@ -283,7 +318,7 @@ function ExpeditionPage() {
                 id={id}
                 selected={trip.survivorId === id}
                 onClick={() => notebookStore.explorer(id)}
-                disabled={s.injured || s.sick}
+                disabled={s.injured || s.sick || s.exhausted}
               />
             )
           })}
@@ -306,7 +341,7 @@ function ExpeditionPage() {
             <button
               key={id}
               className={`nb-equipment ${trip.equipment.includes(id) ? 'selected' : 'muted'}`}
-              disabled={n.inventory[id] < 1}
+              disabled={n.inventory[id] < 1 || n.damaged?.includes(id)}
               onClick={() => notebookStore.equipment(id)}
               aria-pressed={trip.equipment.includes(id)}
               title={`${ITEM_NAMES[id]} — ${n.inventory[id]} available, ${ITEM_SLOTS[id]} slots`}
@@ -318,9 +353,7 @@ function ExpeditionPage() {
             </button>
           ))}
         </div>
-        <p className="nb-small-note">
-          The supplies are packed. We will wait for the right moment to leave.
-        </p>
+        <p className="nb-small-note">Turn the page to leave. Return to the hatch within 60 seconds.</p>
       </div>
     )
   return (
@@ -336,10 +369,7 @@ function ExpeditionPage() {
       ) : (
         <>
           <p className="nb-lead">We heard footsteps outside the hatch.</p>
-          <p>
-            A returning explorer's report and recovered supplies will appear here when the exploration
-            service sends them.
-          </p>
+          <p>We left room on this page for the story of our next trip upstairs.</p>
         </>
       )}
     </div>
@@ -351,7 +381,40 @@ function EventControls({ event }: { event: NotebookEvent }) {
   const person = n.eventCharacters[event.id]
   const item = n.eventItems[event.id]
   if (event.resolved)
-    return <p className="nb-event-result">{n.notice || 'This decision has been recorded.'}</p>
+    return (
+      <p className="nb-event-result">
+        {n.diary.find((d) => d.id === 'result-' + event.id)?.paragraphs[0] ||
+          'This decision has been recorded.'}
+      </p>
+    )
+  if (event.id === 'event-10' || event.id === 'event-26') {
+    const offer = event.choices[0],
+      gift = event.id === 'event-10' ? 2 : 3
+    return (
+      <div className="nb-binary">
+        <button
+          aria-label={offer.label}
+          disabled={offer.enabled === false}
+          className={selected === offer.id ? 'selected' : ''}
+          aria-pressed={selected === offer.id}
+          onClick={() => notebookStore.selectEvent(offer.id)}
+        >
+          <span className="nb-trade">
+            2 <ItemIcon id={1} size={48} /> → {gift === 2 ? 3 : 1} <ItemIcon id={gift} size={48} />
+          </span>
+          <span>Trade</span>
+        </button>
+        <button
+          className={selected === event.choices[1].id ? 'selected' : ''}
+          aria-pressed={selected === event.choices[1].id}
+          onClick={() => notebookStore.selectEvent(event.choices[1].id)}
+        >
+          <Decision />
+          <span>Decline</span>
+        </button>
+      </div>
+    )
+  }
   if (event.kind === 'INFORMATION') return <p className="nb-small-note">There is nothing to decide.</p>
   if (event.kind === 'YES_NO')
     return (
@@ -395,12 +458,7 @@ function EventControls({ event }: { event: NotebookEvent }) {
       <>
         <div className="nb-portrait-row">
           {SURVIVOR_IDS.map((id) => (
-            <SelectablePortrait
-              key={id}
-              id={id}
-              selected={person === id}
-              onClick={() => notebookStore.eventPerson(id)}
-            />
+            <SelectablePortrait key={id} id={id} selected={person === id} onClick={() => choosePerson(id)} />
           ))}
         </div>
         {event.kind === 'CHARACTER_AND_ITEM' && (
@@ -414,7 +472,7 @@ function EventControls({ event }: { event: NotebookEvent }) {
                     key={id}
                     className={item === id ? 'selected' : 'muted'}
                     aria-pressed={item === id}
-                    onClick={() => notebookStore.eventItem(id)}
+                    onClick={() => chooseItem(id)}
                   >
                     <ItemIcon id={id} size={58} />
                     <span>
@@ -507,7 +565,14 @@ function Arrow({
   )
 }
 export default function SurvivalNotebook() {
-  useEffect(() => () => window.clearTimeout(returnTimer), [])
+  useEffect(
+    () => () => {
+      window.clearTimeout(returnTimer)
+      returnTimer = undefined
+      characterStore.reset()
+    },
+    [],
+  )
   const n = useNotebook()
   const [finishConfirm, setFinishConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -516,6 +581,12 @@ export default function SurvivalNotebook() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.shade')) return
+      if (returnTimer !== undefined && ['Enter', ' ', 'Escape', 'j'].includes(e.key)) {
+        e.stopImmediatePropagation()
+        skipPlayback()
+        return
+      }
       if (
         e.key.toLowerCase() === 'j' &&
         !(e.target instanceof HTMLInputElement) &&
@@ -535,12 +606,20 @@ export default function SurvivalNotebook() {
   useEffect(() => {
     setFinishConfirm(false)
   }, [n.section, n.day])
+  useEffect(() => {
+    sound('clasp')
+  }, [n.open])
+  useEffect(() => {
+    sound('paper')
+  }, [n.open, n.section, n.page, n.eventIndex])
   const goSection = (section: Section) => {
     setFinishConfirm(false)
+    skipPlayback()
     if (!n.open) notebookStore.open()
     if (n.open || n.section !== section) notebookStore.section(section)
   }
   const previous = () => {
+    if (busyRef.current) return
     setFinishConfirm(false)
     if (n.section === 'diary' && n.page > 0) notebookStore.page(n.page - 1)
     else if (n.section === 'events' && n.eventIndex > 0) notebookStore.eventIndex(n.eventIndex - 1)
@@ -565,6 +644,22 @@ export default function SurvivalNotebook() {
       notebookStore.notice(result.message)
       return false
     }
+    if (
+      result.accepted &&
+      ['event-5', 'event-34'].includes(n.events[n.eventIndex]?.id) &&
+      n.eventSelections[n.events[n.eventIndex].id] === 'a'
+    ) {
+      const patient = n.survivors.find(
+        (s) =>
+          s.sick && eligible(s) && !notebookStore.getSnapshot().survivors.find((p) => p.id === s.id)?.sick,
+      )
+      if (patient) {
+        characterStore.treat(
+          `MEDKIT_${patient.id.toUpperCase()}` as Parameters<typeof characterStore.treat>[0],
+        )
+        showItemInUse()
+      }
+    }
     if (result.animation && n.survivors.some(eligible)) {
       switch (result.animation) {
         case 'BUG_SPRAY':
@@ -582,6 +677,9 @@ export default function SurvivalNotebook() {
         case 'PLAYING_BOARD_GAMES':
           characterStore.throwDice()
           break
+        case 'ARM_WRESTLING':
+          characterStore.wrestle()
+          break
         case 'PLAYING_CARDS':
           characterStore.pickCard()
           break
@@ -591,7 +689,7 @@ export default function SurvivalNotebook() {
     return true
   }
   const next = async () => {
-    if (busy) return
+    if (busy || busyRef.current) return
     const diaryPages = Number(
       diaryRef.current?.querySelector('[data-diary-pages]')?.getAttribute('data-diary-pages') || 1,
     )
@@ -616,6 +714,17 @@ export default function SurvivalNotebook() {
         notebookStore.page(n.page + 1)
         return
       }
+      if (!preview && n.expedition.preparing && n.page === 2) {
+        if (!busyRef.current) {
+          busyRef.current = true
+          try {
+            await depart()
+          } finally {
+            busyRef.current = false
+          }
+        }
+        return
+      }
       goSection('events')
       return
     }
@@ -637,6 +746,12 @@ export default function SurvivalNotebook() {
   }
   const finish = async () => {
     if (busyRef.current) return
+    if (n.ending) {
+      characterStore.reset()
+      notebookStore.restart()
+      setFinishConfirm(false)
+      return
+    }
     busyRef.current = true
     setBusy(true)
     let result
@@ -652,6 +767,16 @@ export default function SurvivalNotebook() {
   const atEnd = n.section === 'events' && n.eventIndex >= n.events.length - 1
   return (
     <div className="notebook-ui">
+      {!n.open && returnTimer !== undefined && (
+        <button className="nb-skip" onClick={skipPlayback}>
+          Skip ↠
+        </button>
+      )}
+      {!n.open && (
+        <button className="nb-peek" aria-label="Open notebook" onClick={() => goSection('diary')}>
+          Day {n.day}
+        </button>
+      )}
       <div
         className={n.open ? 'nb-register' : 'nb-register nb-docked'}
         role="region"
@@ -693,11 +818,11 @@ export default function SurvivalNotebook() {
           )}
           {finishConfirm && (
             <div className="nb-finish-confirm">
-              <p>Close today's entry and begin tomorrow?</p>
+              <p>{n.ending ? 'Start a new game?' : "Close today's entry and begin tomorrow?"}</p>
               <button onClick={() => setFinishConfirm(false)} aria-label="Keep writing">
                 <Decision />
               </button>
-              <button onClick={finish} aria-label="Finish the day">
+              <button onClick={finish} aria-label={n.ending ? 'Start new game' : 'Finish the day'}>
                 <Decision yes />
               </button>
             </div>
@@ -711,17 +836,17 @@ export default function SurvivalNotebook() {
             />
             <Arrow
               direction={atEnd ? 'finish' : 'right'}
-              label={atEnd ? 'Finish or record this day' : 'Next page'}
+              label={atEnd ? (n.ending ? 'Start new game' : 'Finish or record this day') : 'Next page'}
               onClick={next}
-              disabled={busy || (atEnd && !!n.ending)}
+              disabled={busy}
             />
           </footer>
         </div>
-        <nav className="nb-tabs" aria-label="Register sections">
+        <nav hidden={!n.open} className="nb-tabs" aria-label="Register sections">
           {sections.map((section) => (
             <button
               key={section}
-              className={`nb-tab ${n.section === section ? 'active' : ''}`}
+              className="nb-tab"
               aria-label={section}
               aria-current={n.section === section ? 'page' : undefined}
               onClick={() => goSection(section)}

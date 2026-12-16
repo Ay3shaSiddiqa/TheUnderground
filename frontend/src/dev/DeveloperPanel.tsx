@@ -1,3 +1,5 @@
+import {notebookStore} from '../notebook/service'
+import type {ItemId} from '../notebook/model'
 import { isTreatment, treatments, type Treatment } from '../animations/medkit/treatments'
 import { useEffect, useState } from 'react'
 import { characterStore, useCharacterState } from '../state/characterStore'
@@ -11,6 +13,7 @@ const previews = [
   ['IDLE_SITTING', 'Normal idle sitting', () => characterStore.setVisualState('IDLE_SITTING')],
   ['DEHYDRATED_EXHAUSTED', 'Hunger, dehydration and exhaustion', () => characterStore.applyScenario(exhaustionScenario.characters)],
   ['BUG_SPRAY', 'Cockroach infestation — Bug spray', () => characterStore.startBugSpray()],
+  ['ARM_WRESTLING','Friendly arm wrestling',characterStore.wrestle],
   ['PLAYING_CARDS', 'UNO card game', characterStore.pickCard],
   ['PLAYING_BOARD_GAMES', 'Ludo board game', characterStore.throwDice],
   ['RAT_CATCHER', 'Rat Catcher', () => characterStore.catchRat()],
@@ -19,7 +22,7 @@ const previews = [
 ] as const
 
 export default function DeveloperPanel() {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(new URLSearchParams(location.search).has('panel'))
   const state = useCharacterState()
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
@@ -45,24 +48,17 @@ export default function DeveloperPanel() {
       </>}
     </fieldset>
   </>
-  if (!open) return <>
-    <button className="scene-trigger" popoverTarget="scene-picker">
-      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
-        <rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 7h16M6 3v4m4-4v4m4-4v4"/>
-      </svg>
-      Scenes
-    </button>
-    <div id="scene-picker" popover="auto" className="developer-panel" aria-label="Scenes"
-      onClick={event => {
-        if (event.target instanceof Element && event.target.closest('button')) event.currentTarget.hidePopover()
-      }}>
-      {picker}
-    </div>
-  </>
+  if (!open) return null
   return <aside className="developer-panel" aria-label="Character animation developer panel">
     <div className="developer-panel-heading"><strong>Character preview</strong><button onClick={() => setOpen(false)} aria-label="Close developer panel">×</button></div>
     <small>Development only · F2 to hide</small>
     {picker}
+    <button onClick={()=>location.assign('/')}>Back to live game</button>
+    <button onClick={()=>{notebookStore.restart(Number(prompt('Seed','42')));setOpen(false)}}>Seeded preview</button>
+    <button onClick={()=>{notebookStore.restart();for(const s of notebookStore.getSnapshot().survivors)notebookStore.condition(s.id,'alive',false);setOpen(false)}}>Memorial</button>
+    <button onClick={()=>{notebookStore.restart();notebookStore.previewEnding('MILITARY_RESCUE');setOpen(false)}}>Rescue</button>
+    <button onClick={()=>{for(let i=1;i<=15;i++)notebookStore.stock(i as ItemId,0)}}>Empty shelves</button>
+    <button onClick={()=>{for(let i=1;i<=15;i++)notebookStore.stock(i as ItemId,2)}}>Fill shelves</button>
     <NotebookPreviewControls />
     {state.scene === 'USING_MAP' && <button onClick={() => characterStore.leaveMap()}>Return to previous scene</button>}
     {state.scene === 'PLAYING_CARDS' && <fieldset>

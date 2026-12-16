@@ -1,6 +1,6 @@
 # The Underground — Phase 03
 
-React + TypeScript + Vite renders the unchanged bunker, four independently rendered seated characters, and exactly two stepped animated flies in Three.js / React Three Fiber. Phase 03 adds hungry, dehydrated and exhausted poses with localized gasping animation. Press F2 in development for all-character or individual previews, pause/resume/replay and reset. The panel is hidden by default and excluded from production. No Java backend or extra lighting is required.
+React + TypeScript + Vite renders the unchanged bunker, four independently rendered seated characters, and exactly two stepped animated flies in Three.js / React Three Fiber. Phase 03 adds hungry, dehydrated and exhausted poses with localized gasping animation. Press F2 in development for all-character or individual previews, pause/resume/replay and reset. The panel is hidden by default and excluded from production. Normal play requires the [local Java server](../backend/API.md).
 
 ## Run
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 (Vite reports http://127.0.0.1:5173). The same commands work from `frontend/`. The port is fixed so a port conflict is reported rather than silently changing the URL.
+Open http://localhost:5173 (Vite reports http://127.0.0.1:5173). Run from the repository root to start both processes. The port is fixed so a port conflict is reported rather than silently changing the URL.
 
 ```bash
 npm run typecheck

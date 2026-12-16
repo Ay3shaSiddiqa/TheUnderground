@@ -1,0 +1,61 @@
+.scavenging {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  background: #251a10;
+  font:
+    400 clamp(18px, 3.6vmin, 38px)/1 'Patrick Hand',
+    cursive;
+  color: #fff0c9;
+}
+.scavenging :is(.carry, .countdown, .scavenge-hint) {
+  position: absolute;
+  pointer-events: none;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.13em #271509;
+  text-shadow: 0 0.09em 0.09em #160800;
+}
+.scavenging .countdown {
+  top: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.35em;
+}
+.scavenging .countdown.urgent {
+  color: #ff6743;
+}
+.scavenging .carry {
+  left: 3%;
+  bottom: 4%;
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+}
+.scavenging .carry span {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.55em;
+  background: #341b0ea6;
+  border: 0.07em dashed #ffdf99;
+  border-radius: 12%;
+}
+.scavenging .carry img {
+  width: 1.35em;
+  height: 1.36em;
+  object-fit: contain;
+}
+.scavenge-hint {
+  bottom: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.scavenging .carry .passenger {
+  width: 3.2em;
+  display: flex;
+  justify-content: center;
+  gap: .25em;
+  border-style: solid;
+}

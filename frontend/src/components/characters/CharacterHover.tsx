@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { BunkerVisualState } from '../../types/scene.types'
 import type { ThreeEvent } from '@react-three/fiber'
 import { Mesh, MeshBasicMaterial, type Intersection, type Object3D } from 'three'
-import { useNotebook } from '../../notebook/service'
-import { eligible, SURVIVOR_IDS, type SurvivorId } from '../../notebook/model'
+import { useNotebook, notebookStore } from '../../notebook/runtime'
+import { ITEM_NAMES, type ItemId, eligible, SURVIVOR_IDS, type SurvivorId } from '../../notebook/model'
 import { useBunkerCast } from '../../scenes/bunker/useBunkerCast'
 import { isTreatment } from '../../animations/medkit/treatments'
 import './characterHover.css'
@@ -29,7 +29,9 @@ function visibleCharacter(hits: Intersection[], sample: CanvasRenderingContext2D
     sample.clearRect(0, 0, 1, 1)
     sample.drawImage(image, x, y, 1, 1, 0, 0, 1, 1)
     if (sample.getImageData(0, 0, 1, 1).data[3] / 255 >= Math.max(0.1, object.material.alphaTest))
-      return id && SURVIVOR_IDS.includes(id) ? id : undefined
+      return id && SURVIVOR_IDS.includes(id)
+        ? id
+        : (object.userData.supplyAt?.(uv.x, 1 - uv.y) as ItemId | undefined)
   }
 }
 
@@ -45,6 +47,7 @@ const positions: Record<BunkerVisualState, Seats> = {
   DEHYDRATED_EXHAUSTED: { ahsan: [24, 62], hamza: [39, 57], riya: [55, 61], areeba: [71, 62] },
   USING_RADIO: { areeba: [24, 55], hamza: [40, 55], ahsan: [56, 55], riya: [72, 55] },
   USING_MAP: { riya: [24, 57], areeba: [39, 55], hamza: [54, 55], ahsan: [68, 57] },
+  ARM_WRESTLING: sitting,
   PLAYING_CARDS: sitting,
   PLAYING_BOARD_GAMES: sitting,
   RAT_CATCHER: { riya: [24, 69], hamza: [39, 57], ahsan: [55, 57], areeba: [72, 69] },
@@ -56,10 +59,14 @@ const positions: Record<BunkerVisualState, Seats> = {
 }
 
 export function useCharacterHover() {
-  const { open } = useNotebook()
+  const { open, inventory, damaged } = useNotebook()
+  const [supply, setSupply] = useState<{ id: ItemId; x: number; y: number }>()
   const { survivors, characters, scene } = useBunkerCast()
   const [hover, setHover] = useState<{ id: SurvivorId; scene: BunkerVisualState }>()
-  useEffect(() => setHover(undefined), [open, scene])
+  useEffect(() => {
+    setHover(undefined)
+    setSupply(undefined)
+  }, [open, scene])
   const pixel = useRef<CanvasRenderingContext2D | null>(null)
   const survivor = survivors.find((s) => s.id === hover?.id && eligible(s))
   const exhausted =
@@ -68,13 +75,18 @@ export function useCharacterHover() {
   const conditions =
     survivor &&
     [
-      survivor.hungry && 'Hungry',
-      exhausted ? 'Dehydrated' : survivor.dehydrated && 'Thirsty',
+      survivor.daysWithoutFood >= 5 ? 'Starving' : survivor.hungry && 'Hungry',
+      survivor.morale < 35 && 'Low spirits',
+      survivor.tired && 'Tired',
+      exhausted || survivor.daysWithoutWater >= 4 ? 'Dehydrated' : survivor.dehydrated && 'Thirsty',
       survivor.sick && 'Sick',
       survivor.injured && 'Injured',
       (survivor.exhausted || exhausted) && 'Exhausted',
     ].filter(Boolean)
-  const clear = () => setHover(undefined)
+  const clear = () => {
+    setHover(undefined)
+    setSupply(undefined)
+  }
   function move(event: ThreeEvent<PointerEvent>) {
     if (open || event.pointerType === 'touch') return
     event.stopPropagation()
@@ -85,13 +97,43 @@ export function useCharacterHover() {
     }
     const id = pixel.current && visibleCharacter(event.intersections, pixel.current)
     if (!id) return clear()
+    if (typeof id === 'number') {
+      setHover(undefined)
+      setSupply({ id, x: event.clientX, y: event.clientY })
+      return
+    }
+    setSupply(undefined)
     if (hover?.id !== id || hover.scene !== scene) setHover({ id, scene })
   }
   const position = survivor && positions[scene][survivor.id]
   return {
-    handlers: open ? {} : { onPointerMove: move, onPointerOut: clear },
+    handlers: open
+      ? {}
+      : {
+          onPointerMove: move,
+          onPointerOut: clear,
+          onClick: () => {
+            if (survivor || supply) {
+              notebookStore.section(survivor || (supply && supply.id <= 3) ? 'rations' : 'expedition')
+              notebookStore.open()
+              clear()
+            }
+          },
+        },
     tooltip: (
       <div className="condition-layer">
+        {!open && supply && (
+          <span
+            className="character-condition"
+            style={{
+              position: 'fixed',
+              left: Math.min(window.innerWidth - 200, supply.x),
+              top: supply.y - 10,
+            }}
+          >
+            {ITEM_NAMES[supply.id]} ×{inventory[supply.id]} {damaged?.includes(supply.id) && '· Damaged'}
+          </span>
+        )}
         {!open && hover?.scene === scene && position && conditions ? (
           <div
             role="tooltip"

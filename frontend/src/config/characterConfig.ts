@@ -29,13 +29,12 @@ export const characters: readonly CharacterDefinition[] = [
   {
     id: 'character-3', name: 'riya', label: 'Riya',
     assets: { idle_sitting: '/assets/characters/character-3/idle-sitting.png' },
-    seat: bunkerAnchors.rearRightStool, pivot: { u: .54, v: .64 }, height: .48,
+    seat: bunkerAnchors.rearRightStool, pivot: { u: .54, v: .69 }, height: .393,
     offset: { u: 0, v: .106 }, depth: 'rear',
     contactShadows: [{ u: .527, v: .848 }, { u: .555, v: .848 }],
-    lowerBody: { splitV: .57, heightScale: .68 },
     sick: { asset: '/assets/characters/riya/sick.webp', feet: { u: 0.545, v: 0.85 }, height: 0.436 },
     exhausted: {
-      asset: '/assets/characters/riya/exhausted/base.png', pivot: { u: .54, v: .64 },
+      asset: '/assets/characters/riya/exhausted/base.png', pivot: { u: .54, v: .69 },
       mouth: { u: .569, v: .346 }, forehead: { u: .51, v: .275 },
       foreground: { u0: .06, v0: .09, u1: .92, v1: .424 },
     },

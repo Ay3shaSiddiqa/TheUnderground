@@ -6,3 +6,8 @@ __pycache__/
 
 # Playwright raw recordings; retain the named verification video.
 verification/**/page@*.webm
+
+# Java compiler and IDE outputs
+backend/**/target/
+backend/**/out/
+backend/**/*.class

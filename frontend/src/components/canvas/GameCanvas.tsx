@@ -10,7 +10,7 @@ export function GameCanvas() {
       <Canvas
         orthographic
         frameloop={sceneConfig.frameLoop}
-        dpr={[1, 2]}
+        dpr={[1, navigator.hardwareConcurrency <= 4 ? 1.25 : 1.75]}
         camera={{
           position: [0, 0, sceneConfig.cameraZ],
           near: sceneConfig.near,

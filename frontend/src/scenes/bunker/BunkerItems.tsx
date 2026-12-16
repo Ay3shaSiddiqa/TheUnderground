@@ -1,16 +1,34 @@
-import { useNotebook } from '../../notebook/service'
+import { useNotebook } from '../../notebook/runtime'
 import { useBunkerCast } from './useBunkerCast'
-import { storedProps } from './storage'
+import { shelfSpots, storedProps } from './storage'
 import { useEffect, useMemo } from 'react'
 import { useLoader } from '@react-three/fiber'
 import { CanvasTexture, SRGBColorSpace, TextureLoader } from 'three'
 
-const items = ['soup', 'water', 'medkit', 'mask', 'radio', 'spray'] as const
+const items = [
+  'soup',
+  'water',
+  'medkit',
+  'mask',
+  'radio',
+  'spray',
+  'rifle',
+  'board',
+  'catcher',
+  'suitcase',
+  'cards',
+] as const
 type Item = (typeof items)[number]
-const urls = items.map((name) => `/assets/bunker-items/${name}.webp`)
+const urls = items.map((name, i) =>
+  i < 6 ? `/assets/bunker-items/${name}.webp` : `/assets/ui/journal/${[5, 9, 10, 13, 15][i - 6]}.webp`,
+)
 
 // Recompose the transparent layer when storage or the active scene changes.
-function furnish(images: Record<Item, HTMLImageElement>, stock: ReturnType<typeof storedProps>) {
+function furnish(
+  images: Record<Item, HTMLImageElement>,
+  stock: ReturnType<typeof storedProps>,
+  damaged: readonly number[],
+) {
   const canvas = document.createElement('canvas')
   canvas.width = 3340
   canvas.height = 1882
@@ -299,6 +317,19 @@ function furnish(images: Record<Item, HTMLImageElement>, stock: ReturnType<typeo
   tint.addColorStop(1, '#4118080e')
   c.fillStyle = tint
   c.fillRect(0, 0, 1670, 941)
+  c.globalCompositeOperation = 'source-over'
+  for (const [id, key, x, y, w, h] of shelfSpots) {
+    if (!stock[key]) continue
+    if (key === 'rifle' || key === 'board' || key === 'catcher' || key === 'suitcase' || key === 'cards') {
+      const size = Math.min(w / images[key].width, h / images[key].height)
+      contact(x, y + h * 0.43, w * 0.56, 7)
+      place(key, x, y, images[key].width * size, images[key].height * size, key === 'rifle' ? -33 : 0)
+    }
+    if (damaged.includes(id)) {
+      ink(`M${x - 14} ${y - 12} l27 26 m-26 0 l26 -26`, 'transparent', '#f3c383', 9)
+      ink(`M${x - 14} ${y - 12} l27 26 m-26 0 l26 -26`, 'transparent', '#932207', 5)
+    }
+  }
   const texture = new CanvasTexture(canvas)
   texture.colorSpace = SRGBColorSpace
   return texture
@@ -306,20 +337,34 @@ function furnish(images: Record<Item, HTMLImageElement>, stock: ReturnType<typeo
 
 export function BunkerItems() {
   const maps = useLoader(TextureLoader, urls)
-  const { inventory, expedition } = useNotebook()
+  const { inventory, expedition, damaged } = useNotebook()
   const { scene } = useBunkerCast()
-  const stock = useMemo(() => storedProps({ inventory, expedition }, scene), [inventory, expedition, scene])
+  const stored = JSON.stringify(storedProps({ inventory, expedition }, scene))
+  const stock = useMemo(() => JSON.parse(stored) as ReturnType<typeof storedProps>, [stored])
+  const damageKey = damaged?.join(',') ?? ''
   const texture = useMemo(
     () =>
       furnish(
         Object.fromEntries(items.map((key, i) => [key, maps[i].image])) as Record<Item, HTMLImageElement>,
         stock,
+        damageKey.split(',').map(Number),
       ),
-    [maps, stock],
+    [maps, stock, damageKey],
   )
   useEffect(() => () => texture.dispose(), [texture])
   return (
-    <mesh name="bunker-supplies" renderOrder={1} position={[0, 0, 0.1]}>
+    <mesh
+      userData={{
+        supplyAt: (u: number, v: number) =>
+          shelfSpots.find(
+            ([, key, x, y, w, h]) =>
+              stock[key] && Math.abs(u * 1670 - x) <= w / 2 && Math.abs(v * 941 - y) <= h / 2,
+          )?.[0],
+      }}
+      name="bunker-supplies"
+      renderOrder={1}
+      position={[0, 0, 0.1]}
+    >
       <planeGeometry args={[1670, 941]} />
       <meshBasicMaterial map={texture} color="#ffebd3" transparent toneMapped={false} depthWrite={false} />
     </mesh>
