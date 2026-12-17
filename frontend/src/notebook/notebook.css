@@ -1,13 +1,4 @@
 @import '@fontsource/patrick-hand/latin-400.css';
-html,
-body,
-body *,
-body *::before,
-body *::after {
-  cursor:
-    url('/assets/ui/journal/hand.png') 4 4,
-    auto !important;
-}
 .notebook-ui {
   position: absolute;
   inset: 0;
@@ -578,3 +569,7 @@ body *::after {
   gap: 0.65cqw;
   white-space: nowrap;
 }
+
+.nb-deltas .gain { color: #416036; }
+.nb-deltas .loss { color: #82281e; }
+.nb-equipment-grid.nb-mask { grid-template-columns: 33%; justify-content: center; }

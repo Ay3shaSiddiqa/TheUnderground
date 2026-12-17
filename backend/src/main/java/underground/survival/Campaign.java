@@ -35,6 +35,8 @@ public final class Campaign implements Serializable {
     private String report = "";
     private int[] recovered = new int[16];
     private int[] changes = new int[16];
+    // Old saves have no per-incident breakdown. Keep their aggregate intact.
+    private int[][] incidentChanges;
     private boolean paused;
     long revision;
 
@@ -151,6 +153,7 @@ public final class Campaign implements Serializable {
             report = "";
             recovered = new int[16];
             changes = new int[16];
+            incidentChanges = null;
             paused = false;
             tickTime = now;
             return;
@@ -221,6 +224,7 @@ public final class Campaign implements Serializable {
                 save = game.save();
                 report = "";
                 changes = new int[16];
+                incidentChanges = null;
                 if(game.ending()==null) watch();
             }
             case "leave" -> {
@@ -243,14 +247,27 @@ public final class Campaign implements Serializable {
         }
         var after=game.save();
         if(op.equals("decide") || op.equals("treat")) {
-            for(var item:after.items())
-                changes[item.id()]+=item.quantity()-save.items().get(item.id()-1).quantity();
+            int[] delta = new int[16];
+            for(var item:after.items()) {
+                int id=item.id();
+                delta[id]=item.quantity()-save.items().get(id-1).quantity();
+                changes[id]+=delta[id];
+            }
+            // Treat can also resolve a pending illness.
+            var before=save.schedule().history();
+            for(int i=0;i<before.size();i++) {
+                var event=before.get(i);
+                if(event.choice()<0 && after.schedule().history().get(i).choice()>=0) {
+                    if(incidentChanges==null) incidentChanges=new int[EventCatalog.ALL.length+1][];
+                    incidentChanges[event.id()]=delta;
+                }
+            }
         }
         save=after;
     }
 
     public record Action(int item, int cost, boolean enabled, String animation) {}
-    public record EventView(int id, int choice, String instance, List<Action> actions) {}
+    public record EventView(int id, int choice, String instance, int[] delta, List<Action> actions) {}
     private Action action(EventCatalog.Choice option) {
         int id=option.required();
         var item=id==0 ? null : save.items().get(id-1);
@@ -260,16 +277,27 @@ public final class Campaign implements Serializable {
     private EventView incident(SurvivalGame.Incident event){
         var rule=EventCatalog.find(event.id());
         return new EventView(event.id(),event.choice(),event.day()+"-"+event.id(),
-                List.of(action(rule.yes()),action(rule.no())));
+                incidentChanges==null?null:incidentChanges[event.id()], List.of(action(rule.yes()),action(rule.no())));
+    }
+
+    // Resolved incidents already persist in chronological order in every save.
+    private boolean infested(int first, int followUp) {
+        if(save==null)return false;
+        var history=save.schedule().history();
+        for(int i=history.size()-1;i>=0;i--) {
+            var e=history.get(i);
+            if((e.id()==first || e.id()==followUp) && e.choice()>=0)return e.choice()!=0;
+        }
+        return false;
     }
 
     public record View(long revision, boolean paused, int day, String ending, List<SurvivorView> people,
                 List<ItemView> stock, List<EventView> events, Exploration.View trip, Scavenge.View opening,
-                String[] log, int lastTrip, String report, int[] recovered, int[] changes, int patient) {}
+                String[] log, int lastTrip, String report, int[] recovered, int[] changes, boolean roaches, boolean rats, int patient) {}
     public View view(){
         return new View(revision, paused,save==null?0:save.schedule().day(),save==null?null:save.ending(),
                 save==null?List.of():save.survivors(),save==null || (opening!=null && !opening.expedition())?List.of():save.items(),
                 save==null?List.of():save.schedule().history().stream().filter(e -> e.day()==save.schedule().day()).map(this::incident).toList(),trip==null?null:trip.view(),opening==null?null:opening.view(),
-                log,lastTrip,report,recovered,changes,save==null?0:save.schedule().patient());
+                log,lastTrip,report,recovered,changes,infested(1,32),infested(2,33),save==null?0:save.schedule().patient());
     }
 }

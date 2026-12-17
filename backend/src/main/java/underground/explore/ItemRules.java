@@ -8,6 +8,20 @@ import underground.survival.Item;
 public final class ItemRules {
     private ItemRules() {}
 
+    static int attackDamage(String species) {
+        return switch (species) {
+            case "ROACH" -> 2;
+            case "RAT" -> 4;
+            case "MUTANT", "HOUND" -> 5;
+            default -> 3;
+        };
+    }
+
+    static final double MASK_REDUCTION = 0.5;
+    static int environmentalDamage(int damage, boolean masked) {
+        return masked ? (int)Math.round(damage * (1 - MASK_REDUCTION)) : damage;
+    }
+
     public static boolean expeditionKit(int id) {
         return switch(Item.byId(id)) {
             case MEDKIT, GAS_MASK, GUN, AXE, RADIO, MAP, FLASHLIGHT, SUITCASE -> true;

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { command, preview, useCampaign, useNotebook } from './notebook/runtime'
 import { mixer, mix, sound, unlock, ambience } from './sound'
 import './notebook/notebook.css'
@@ -8,6 +8,34 @@ const Scavenging = lazy(() => import('./scavenge/Scavenging'))
 const House = lazy(() => import('./House'))
 const GameOver = lazy(() => import('./GameOver'))
 const DeveloperPanel = import.meta.env.DEV ? lazy(() => import('./dev/DeveloperPanel')) : null
+// Native image cursors can fall back to the system arrow near the viewport edges.
+function MenuHand() {
+  const hand = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    const image = hand.current!
+    const root = document.documentElement
+    const hide = () => root.classList.remove('menu-hand-active')
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' || !image.naturalWidth) return hide()
+      const { clientX: x, clientY: y } = event
+      const flipX = x + image.naturalWidth - 2 > window.innerWidth
+      const flipY = y + image.naturalHeight - 2 > window.innerHeight
+      image.style.transform = `translate3d(${x - 2}px, ${y - 2}px, 0) scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1})`
+      root.classList.add('menu-hand-active')
+    }
+    window.addEventListener('pointermove', move, true)
+    root.addEventListener('pointerleave', hide)
+    window.addEventListener('blur', hide)
+    return () => {
+      hide()
+      window.removeEventListener('pointermove', move, true)
+      root.removeEventListener('pointerleave', hide)
+      window.removeEventListener('blur', hide)
+    }
+  }, [])
+  return <img ref={hand} className="menu-hand" src="/assets/ui/journal/hand.png" alt="" draggable={false} />
+}
+
 function Results() {
   const n = useNotebook()
   const living = n.survivors.filter((s) => s.alive),
@@ -119,7 +147,7 @@ export default function App() {
       : paused
         ? 'pause'
         : data?.opening || data?.trip
-          ? 'house'
+          ? data.opening?.mission || data.trip?.mode === 'EXPEDITION' ? 'expedition' : 'house'
           : data?.ending
             ? data.ending === 'DECEASED'
               ? 'loss'
@@ -137,6 +165,7 @@ export default function App() {
       sound('tap')
     }
     const key = (e: KeyboardEvent) => {
+      unlock()
       if (e.key === 'F2' && import.meta.env.DEV && !preview) {
         e.preventDefault()
         location.assign('/?preview=1&panel=1')
@@ -177,16 +206,19 @@ export default function App() {
           </section>
         </div>
       ) : page !== 'game' ? (
-        <main className="stage introduction">
-          <button className="start-scene" disabled={!data || starting} onClick={() => start(!canResume)}>
-            <span>Click to start</span>
-          </button>
-          {!!data?.day && (
-            <button className="save-action" disabled={starting} onClick={() => start(canResume)}>
-              {canResume ? 'New game' : 'Last entry'}
+        <>
+          <MenuHand />
+          <main className="stage introduction">
+            <button className="start-scene" disabled={!data || starting} onClick={() => start(!canResume)}>
+              <span>Click to start</span>
             </button>
-          )}
-        </main>
+            {!!data?.day && (
+              <button className="save-action" disabled={starting} onClick={() => start(canResume)}>
+                {canResume ? 'New game' : 'Last entry'}
+              </button>
+            )}
+          </main>
+        </>
       ) : data?.opening ? (
         <Scavenging opening={data.opening} paused={paused} />
       ) : data?.trip ? (

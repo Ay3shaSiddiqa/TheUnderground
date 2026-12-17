@@ -7,6 +7,7 @@ export const characters: readonly CharacterDefinition[] = [
     seat: bunkerAnchors.frontLeftStool, pivot: { u: .26, v: .64 }, height: .50,
     offset: { u: -.009, v: 0 }, depth: 'front',
     contactShadows: [{ u: .224, v: .92 }],
+    injured: { asset: '/assets/characters/ahsan/injured.webp', feet: { u: 0.195, v: 0.923 }, height: 0.474 },
     sick: { asset: '/assets/characters/ahsan/sick.webp', feet: { u: 0.214, v: 0.923 }, height: 0.477 },
     exhausted: {
       asset: '/assets/characters/ahsan/exhausted/base.png', pivot: { u: .26, v: .64 },
@@ -20,6 +21,7 @@ export const characters: readonly CharacterDefinition[] = [
     seat: bunkerAnchors.rearLeftStool, pivot: { u: .52, v: .62 }, height: .515,
     offset: { u: .004, v: .020 }, depth: 'rear',
     contactShadows: [{ u: .381, v: .85 }, { u: .416, v: .85 }],
+    injured: { asset: '/assets/characters/hamza/injured.webp', feet: { u: 0.394, v: 0.851 }, height: 0.456 },
     sick: { asset: '/assets/characters/hamza/sick.webp', feet: { u: 0.394, v: 0.851 }, height: 0.424 },
     exhausted: {
       asset: '/assets/characters/hamza/exhausted/base.png', pivot: { u: .52, v: .62 },
@@ -32,6 +34,7 @@ export const characters: readonly CharacterDefinition[] = [
     seat: bunkerAnchors.rearRightStool, pivot: { u: .54, v: .69 }, height: .393,
     offset: { u: 0, v: .106 }, depth: 'rear',
     contactShadows: [{ u: .527, v: .848 }, { u: .555, v: .848 }],
+    injured: { asset: '/assets/characters/riya/injured.webp', feet: { u: 0.545, v: 0.85 }, height: 0.421 },
     sick: { asset: '/assets/characters/riya/sick.webp', feet: { u: 0.545, v: 0.85 }, height: 0.436 },
     exhausted: {
       asset: '/assets/characters/riya/exhausted/base.png', pivot: { u: .54, v: .69 },
@@ -45,6 +48,7 @@ export const characters: readonly CharacterDefinition[] = [
     seat: bunkerAnchors.frontRightStool, pivot: { u: .73, v: .64 }, height: .50,
     offset: { u: .009, v: 0 }, depth: 'front',
     contactShadows: [{ u: .713, v: .924 }],
+    injured: { asset: '/assets/characters/areeba/injured.webp', feet: { u: 0.749, v: 0.926 }, height: 0.468 },
     sick: { asset: '/assets/characters/areeba/sick.webp', feet: { u: 0.729, v: 0.926 }, height: 0.47 },
     exhausted: {
       asset: '/assets/characters/areeba/exhausted/base.png', pivot: { u: .73, v: .64 },

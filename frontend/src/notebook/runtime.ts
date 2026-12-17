@@ -56,6 +56,8 @@ export type Opening = Position & {
   action: number
 }
 interface ResponseState {
+  rats: boolean
+  roaches: boolean
   opening: Opening | null
   revision: number
   day: number
@@ -72,6 +74,7 @@ interface ResponseState {
   events: {
     id: number
     choice: number
+    delta: number[] | null
     instance: string
     actions: { item: 0 | ItemId; cost: number; enabled: boolean; animation: string }[]
   }[]
@@ -158,7 +161,6 @@ function diaryFor(
   }
   if (inventory[1] < 3) words.push('Our dinner plans now fit on the back of a spoon.')
   if (inventory[2] < 3) words.push('We have started measuring drinks in mouthfuls.')
-  if (data.report) words.push(data.report)
   const lost = people.filter((s) => s.deathDay === day - 1 || (day === 1 && !s.alive))
   if (lost.length)
     words.push(
@@ -173,7 +175,15 @@ function diaryFor(
     {
       id: 'day-' + day,
       paragraphs: words,
-      deltas: deltas(data.changes),
+      // Keep arrival and standalone treatment changes here. Events and trips have their own rows.
+      deltas: deltas(
+        data.changes.map(
+          (amount, id) =>
+            amount -
+            data.events.reduce((sum, e) => sum + (e.delta?.[id] ?? 0), 0) -
+            (data.report ? data.recovered[id] : 0),
+        ),
+      ),
     },
   ]
 }
@@ -205,7 +215,8 @@ function sync(data: ResponseState, op: string) {
   ) as NotebookSnapshot['pendingRations']
   const damaged = data.stock.filter((i) => i.condition === 'DAMAGED').map((i) => i.id)
   const diary = diaryFor(data, people, inventory)
-  const events = data.events.map(({ id, choice, instance, actions }) => {
+  if (data.report) diary.push({ id: 'trip', paragraphs: [data.report], deltas: deltas(data.recovered) })
+  const events = data.events.map(({ id, choice, instance, actions, delta }) => {
     const template = eventCatalogue.find((e) => e.id === 'event-' + id)!
     const event = eventForSurvivors(template, people)
     const choices = event.choices.map((c, i) => ({
@@ -215,7 +226,11 @@ function sync(data: ResponseState, op: string) {
       itemId: actions[i].item || undefined,
     }))
     if (choice >= 0)
-      diary.push({ id: 'result-' + event.id, paragraphs: [choices[choice].result || choices[choice].label] })
+      diary.push({
+        id: 'result-' + event.id,
+        paragraphs: [choices[choice].result || choices[choice].label],
+        deltas: deltas(delta ?? []),
+      })
     const repeats = data.log.filter((l) => l.includes(' · ' + event.title + ' —')).length
     const alternate: Record<number, string> = {
       1: 'The six-legged tenants are back. This time they brought the extended family.',
@@ -376,9 +391,9 @@ const live = {
   },
   equipment(item: ItemId) {
     const trip = snapshot.expedition
-    if (!snapshot.inventory[item] || snapshot.damaged?.includes(item)) return
+    if (item !== 4 || !snapshot.inventory[item] || snapshot.damaged?.includes(item)) return
     const equipment = trip.equipment.includes(item) ? [] : [item]
-    const capacity = item === 13 && equipment.length ? 8 : 4
+    const capacity = 4
     update({ expedition: { ...trip, equipment, capacity }, notice: '' })
   },
   selectEvent(choice: string) {

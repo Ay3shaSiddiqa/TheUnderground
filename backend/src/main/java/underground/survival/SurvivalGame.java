@@ -165,7 +165,7 @@ public final class SurvivalGame {
         if(Arrays.stream(gear).sum()>1)throw new IllegalArgumentException("Choose one expedition item");
         int slots = 0;
         for (int i=1;i<=15;i++) if (gear[i]!=0) {
-            if (gear[i]!=1 || !ItemRules.expeditionKit(i) || !inventory.usable(i)) throw new IllegalArgumentException("Equipment unavailable");
+            if (gear[i]!=1 || i!=ItemRules.MASK || !inventory.usable(i)) throw new IllegalArgumentException("Equipment unavailable");
             slots += Item.byId(i).slots;
         }
         if (slots > (gear[13]==1 ? 8:4)) throw new IllegalArgumentException("Bag full");

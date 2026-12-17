@@ -197,7 +197,7 @@ public final class Scavenge implements Serializable {
     public Exploration.Result result(){
         if(!expedition() || !finished())throw new IllegalStateException("Expedition incomplete");
         var m=mission.view();
-        return new Exploration.Result(m.actorId(),m.health(),mission.safe?deposited.clone():new int[16],
+        return new Exploration.Result(m.actorId(),mission.resultHealth(),mission.safe?deposited.clone():new int[16],
                 mission.safe?bag.gear():new int[16],new int[0],mission.safe,!mission.safe && !mission.dead());
     }
     public World ruins(long seed){

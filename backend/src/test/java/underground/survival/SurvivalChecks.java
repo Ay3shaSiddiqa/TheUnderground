@@ -24,6 +24,22 @@ public class SurvivalChecks {
     }
 
     public static void main(String[] args) {
+        var departure = new SurvivalGame(42, SurvivalGame.Chances.DEFAULT);
+        var stock = supplies();
+        stock[4]=0;
+        departure.arrive(new int[]{1,2},stock);
+        for(int id:new int[]{3,4,5,6,7,8,12,13}) {
+            int[] gear = new int[16];
+            gear[id]=1;
+            try {
+                departure.beginExpedition(1,gear);
+                throw new AssertionError("Accepted invalid equipment "+id);
+            } catch (IllegalArgumentException expected) {
+                assert !departure.save().survivors().getFirst().away();
+            }
+        }
+        assert departure.beginExpedition(1,new int[16]).survivorId()==1;
+
         // 1. Test Inventory BST and IN/POST traversals
         Inventory bst = new Inventory();
         bst.add(4, 3);

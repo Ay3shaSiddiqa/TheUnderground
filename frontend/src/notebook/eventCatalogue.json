@@ -109,7 +109,7 @@
       {
         "id": "a",
         "label": "Trade",
-        "result": "We exchanged two food portions for three water portions. The trader promised to return.",
+        "result": "We made the exchange. The trader promised to return.",
         "itemId": 1,
         "cost": 2,
         "water": 3,
@@ -216,7 +216,7 @@
       {
         "id": "a",
         "label": "Trade food",
-        "result": "We exchanged the food and added a medkit to our stock.",
+        "result": "The trader kept their end of the bargain.",
         "itemId": 1,
         "cost": 2,
         "morale": 2
@@ -240,7 +240,7 @@
       {
         "id": "a",
         "label": "Share water",
-        "result": "We handed over two water portions and gained a possible ally.",
+        "result": "We may have gained an ally.",
         "itemId": 2,
         "cost": 2,
         "morale": 5,
@@ -808,7 +808,7 @@
       {
         "id": "a",
         "label": "Set catcher",
-        "result": "We lost one portion but saved the rest.",
+        "result": "We saved what we could.",
         "itemId": 10,
         "food": -1
       },

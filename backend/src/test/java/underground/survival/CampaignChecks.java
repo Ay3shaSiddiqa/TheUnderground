@@ -201,18 +201,75 @@ public final class CampaignChecks {
             try {g.command(Map.of("op","deposit","revision",""+revision),time);throw new AssertionError();}
             catch(IllegalStateException expected){assert g.diagnostics("IN").statistics().tripsReturned()==1;}
         }
-        act("new","layout","grid","seed","42");act("exit");
-        act("leave","id","1");act("ready");
-        act("move","x","-1","z","0","run","1");time+=800;
-        act("move","x","0","z","0");time+=300;act("state");
-        act("take","id",""+house().nearby());
-        assert house().slots()[0]==2;
-        time+=house().remainingMs();act("deposit");
-        assert g.view().ending().equals("DECEASED") && g.view().stock().get(1).quantity()==0;
-        assert g.view().report().contains("missed");
+        // Use an extended trip to exercise lethal exposure before the deadline.
+        String key="underground.expedition.seconds";
+        String previous=System.setProperty(key,"120");
+        try {
+            act("new","layout","grid","seed","42");act("exit");
+            act("leave","id","1");act("ready");
+            act("move","x","-1","z","0","run","1");time+=800;
+            act("move","x","0","z","0");time+=300;act("state");
+            act("take","id",""+house().nearby());
+            assert house().slots()[0]==2;
+            time+=100000;act("deposit");
+            assert g.view().ending().equals("DECEASED") && g.view().stock().get(1).quantity()==0;
+            assert g.view().report().contains("lost in the ruins");
+
+            System.setProperty(key,"3");
+            act("new","layout","grid","seed","42");act("exit");
+            act("leave","id","1");act("ready");
+            time+=house().remainingMs();act("deposit");
+            assert g.view().ending().equals("DECEASED") && g.view().report().contains("missed");
+        } finally {
+            if(previous==null)System.clearProperty(key);
+            else System.setProperty(key,previous);
+        }
         System.out.println("3D campaign damage, one-time settlement, expiry and loss passed");
     }
 
+    private static void infestations() throws Exception {
+        // Seed 23 schedules both raids followed by both delayed incidents.
+        int seed=23;
+        act("new","layout","grid","seed",""+seed);
+        for(int id:new int[]{1,2,11,10}){
+            var target=Arrays.stream(g.view().trip().loot()).filter(l -> l.itemId()==id).findFirst().orElseThrow();
+            walkTo(target.x(),target.z());
+            act("take");
+            walkTo(2,12);
+            act("take");
+        }
+        act("exit");
+        boolean rats=false, roaches=false, both=false;
+        for(int d=1;d<10 && g.view().ending()==null;d++){
+            assert g.view().rats()==rats && g.view().roaches()==roaches;
+            if(d%2==0 && g.view().stock().get(1).quantity()>0)act("ration","id","1","item","2");
+            for(var e:g.view().events()){
+                var before=g.view().stock();
+                boolean clear=(e.id()==32 || e.id()==33) && e.actions().getFirst().enabled();
+                act("decide","day",""+d,"id",""+e.id(),"choice",clear?"0":"1");
+                var delta=g.view().events().stream().filter(a -> a.id()==e.id()).findFirst().orElseThrow().delta();
+                for(var item:g.view().stock())
+                    assert delta[item.id()]==item.quantity()-before.get(item.id()-1).quantity();
+                if(e.id()==1 || e.id()==32)roaches=!clear;
+                if(e.id()==2 || e.id()==33)rats=!clear;
+                assert g.view().rats()==rats && g.view().roaches()==roaches;
+                if(rats && roaches && !both){
+                    both=true;
+                    var bytes=new ByteArrayOutputStream();
+                    try(var out=new ObjectOutputStream(bytes)){out.writeObject(g);}
+                    try(var in=new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))){g=(Campaign)in.readObject();}
+                    assert g.view().rats() && g.view().roaches();
+                }
+                if(both && !rats && !roaches){
+                    System.out.println("Both infestations persisted and cleared independently, seed "+seed);
+                    return;
+                }
+                if(g.view().ending()!=null)break;
+            }
+            if(g.view().ending()==null)act("next","day",""+d);
+        }
+        throw new AssertionError("Missing joint infestation coverage");
+    }
     public static void main(String[] args)throws Exception{
         for(var i:Item.values()) assert ItemRules.slots(i.id)==i.slots;
         var bag=new Inventory();
@@ -228,6 +285,7 @@ public final class CampaignChecks {
         var queue=new IntQueue();queue.offer(3);queue.offer(2);assert queue.poll()==3;
         var timed=new Schedule();timed.add(4,1);timed.add(3,2);timed.add(3,3);
         assert timed.pollDue(2)==null && timed.pollDue(3).eventId()==2 && timed.pollDue(3).eventId()==3;
+        infestations();
         juniper();
         ruinsTrip();
         rescue(42);

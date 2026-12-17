@@ -3,15 +3,6 @@ export const mixer: Mixer = { master: 0.55, effects: 0.65, ambient: 0.36, music:
 try {
   Object.assign(mixer, JSON.parse(localStorage.getItem('underground.mix') || '{}'))
 } catch {}
-const voices = new Set<AudioScheduledSourceNode>()
-function start(src: AudioScheduledSourceNode, when: number) {
-  voices.add(src)
-  src.onended = () => {
-    voices.delete(src)
-    src.disconnect()
-  }
-  src.start(when)
-}
 let ctx: AudioContext | undefined
 let master: GainNode, bed: GainNode, fx: GainNode, music: GainNode
 let phase = '',
@@ -39,115 +30,168 @@ export function unlock() {
     music = ctx.createGain()
     for (const n of [bed, fx, music]) n.connect(master)
     mix()
-    ambience(phase, true)
+    const context = ctx
+    for (const name of clips) {
+      void fetch('/assets/audio/' + name + '.mp3')
+        .then((r) => r.arrayBuffer())
+        .then((bytes) => context.decodeAudioData(bytes))
+        .then((buffer) => {
+          buffers.set(name, buffer)
+          if (name === 'room' || name === 'piano') background()
+        })
+        .catch((error) => console.warn('Missing audio', name, error))
+    }
   }
   if (ctx.state === 'suspended') void ctx.resume()
 }
-function play(
-  bus: GainNode,
-  hz: number,
-  end: number,
-  duration: number,
-  level: number,
-  noise = false,
-  delay = 0,
-) {
-  if (!ctx) return
-  const t = ctx.currentTime + delay,
-    g = ctx.createGain()
-  g.connect(bus)
-  g.gain.setValueAtTime(0.0001, t)
-  g.gain.exponentialRampToValueAtTime(level, t + Math.min(0.05, duration / 4))
-  g.gain.exponentialRampToValueAtTime(0.0001, t + duration)
-  if (noise) {
-    const src = ctx.createBufferSource(),
-      b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate)
-    const samples = b.getChannelData(0)
-    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
-    const filter = ctx.createBiquadFilter()
-    filter.type = 'bandpass'
-    filter.frequency.value = hz
-    filter.frequency.exponentialRampToValueAtTime(end, t + duration)
-    src.buffer = b
-    src.connect(filter)
-    filter.connect(g)
-    start(src, t)
-  } else {
-    const src = ctx.createOscillator()
-    src.frequency.setValueAtTime(hz, t)
-    src.frequency.exponentialRampToValueAtTime(end, t + duration)
-    src.connect(g)
-    start(src, t)
-    src.stop(t + duration)
+
+const clips = [
+  'room',
+  'piano',
+  'siren',
+  'wind',
+  'fire',
+  'dark',
+  'creature',
+  'distant',
+  'spray',
+  'rat',
+  'cage',
+  'static',
+  'tune',
+  'chatter',
+  'step',
+  'hurt',
+  'grab',
+  'click',
+  'dice',
+  'hatch',
+  'paper',
+  'creak',
+  'cough',
+] as const
+type Clip = (typeof clips)[number]
+const buffers = new Map<Clip, AudioBuffer>()
+type Voice = { source: AudioBufferSourceNode; gain: GainNode; filter?: BiquadFilterNode }
+const voices = new Set<Voice>()
+const loops = new Map<Clip, Voice>()
+
+function play(name: Clip, bus: GainNode, level: number, offset = 0, loop = false, duration?: number) {
+  const buffer = buffers.get(name)
+  if (!ctx || !buffer || phase === 'pause') return
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
+  source.loop = loop
+  source.loopStart = offset
+  if (name === 'siren') source.loopEnd = 31
+  const gain = ctx.createGain()
+  gain.gain.value = loop ? 0 : level
+  gain.connect(bus)
+  const voice: Voice = { source, gain }
+  if (name === 'chatter') {
+    const filter = (voice.filter = ctx.createBiquadFilter())
+    filter.frequency.value = 500
+    source.connect(filter).connect(gain)
+  } else source.connect(gain)
+  voices.add(voice)
+  source.onended = () => {
+    voices.delete(voice)
+    if (loops.get(name) === voice) loops.delete(name)
+    source.disconnect()
+    gain.disconnect()
+    voice.filter?.disconnect()
   }
+  source.start(0, offset, duration)
+  return voice
 }
+
+export function stop(name: Clip, fade = 0) {
+  const voice = loops.get(name)
+  if (!voice || !ctx) return
+  loops.delete(name)
+  const now = ctx.currentTime
+  if (fade) voice.gain.gain.setTargetAtTime(0, now, fade / 4)
+  voice.source.stop(now + fade)
+}
+
+export function layer(name: Clip, level: number, ambient = false, offset = 0) {
+  if (!ctx) return
+  let v = loops.get(name)
+  if (!v) {
+    v = play(name, name === 'piano' ? music : ambient ? bed : fx, level, offset, true)
+    if (!v) return
+    loops.set(name, v)
+  }
+  v.gain.gain.setTargetAtTime(level, ctx.currentTime, ambient ? 0.14 : 0.025)
+  return v
+}
+
+// Gains compensate for the different recording levels of the source clips.
 const cues = {
-  clasp: [2350, 1250, 0.09, 0.055],
-  cage: [950, 290, 0.14, 0.12],
-  wrap: [3400, 900, 0.39, 0.24],
-  slide: [4400, 1700, 0.18, 0.17],
-  creak: [238, 127, 0.38, 0.055],
-  creature: [190, 92, 0.54, 0.35],
-  tick: [1100, 490, 0.05, 0.08],
-  alarm: [1550, 890, 0.12, 0.18],
-  grab: [440, 790, 0.13, 0.17],
-  step: [160, 64, 0.11, 0.24],
-  paper: [1700, 420, 0.32, 0.34],
-  hatch: [250, 45, 0.48, 0.3],
-  cough: [520, 210, 0.32, 0.52],
-  dice: [540, 157, 0.12, 0.4],
-  radio: [3100, 430, 0.9, 0.34],
-  spray: [7000, 2900, 0.82, 0.37],
-  rat: [1560, 2750, 0.14, 0.08],
-  tap: [640, 320, 0.07, 0.12],
-  hurt: [160, 50, 0.29, 0.23],
-}
+  clasp: ['click', 4, 0.11],
+  cage: ['cage', 0.65, 1, 0.4],
+  rat: ['rat', 1, 0.055],
+  wrap: ['paper', 0.6],
+  slide: ['paper', 0.45],
+  creak: ['creak', 7, 0.4, 1],
+  creature: ['creature', 6],
+  tick: ['click', 2, 0.11, 0.12],
+  alarm: ['click', 5, 0.11, 0.2],
+  grab: ['grab', 12],
+  step: ['step', 0.7],
+  paper: ['paper', 0.5],
+  hatch: ['hatch', 0.32, 1.35, 0.7],
+  cough: ['cough', 0.5],
+  dice: ['dice', 2],
+  tap: ['click', 2, 0.11, 0.16],
+  hurt: ['hurt', 0.24],
+} satisfies Record<string, [Clip, number, number?, number?]>
 const previous = new Map<string, number>()
 export function sound(key: keyof typeof cues) {
-  if (!ctx || ctx.currentTime - (previous.get(key) ?? -1) < 0.065) return
+  if (!ctx || ctx.currentTime - (previous.get(key) ?? -10) < (key === 'step' ? 0.32 : 0.065)) return
   previous.set(key, ctx.currentTime)
-  const [a, b, d, v] = cues[key]
-  play(
-    fx,
-    a,
-    b,
-    d,
-    v,
-    ['paper', 'step', 'spray', 'radio', 'cough', 'dice', 'wrap', 'slide', 'creature', 'hurt'].includes(key),
-  )
-  if (key === 'wrap') for (const delay of [0.43, 0.87, 1.35]) play(fx, 3100, 660, 0.32, 0.19, true, delay)
-  if (key === 'radio') for (const delay of [0.26, 0.56, 0.72]) play(fx, 730, 280, 0.045, 0.08, false, delay)
-  if (key === 'cage') play(fx, 1930, 650, 0.22, 0.19, true, 0.04)
-  if (key === 'dice') for (const offset of [0.22, 0.38, 0.49]) play(fx, 440, 130, 0.12, 0.28, true, offset)
-  if (key === 'alarm') play(fx, 1280, 920, 0.08, 0.1, false, 0.48)
+  const [name, level, start, duration] = cues[key]
+  play(name, fx, level, start, false, duration)
 }
-let hum: OscillatorNode | undefined
-export function ambience(next: string, force = false) {
-  if (next === phase && !force) return
+
+function background() {
+  if (phase === 'bunker') layer('room', 6, true)
+  if (['menu', 'loss', 'win'].includes(phase)) layer('piano', 0.28, true)
+}
+
+export function ambience(next: string) {
+  if (next === phase) return
   phase = next
   clearInterval(ambientTimer)
-  for (const src of voices) src.stop()
-  voices.clear()
-  hum?.stop()
-  hum = undefined
-  if (!ctx || next === 'pause') return
-  if (next === 'bunker') {
-    hum = ctx.createOscillator()
-    hum.frequency.value = 57
-    const gain = ctx.createGain()
-    gain.gain.value = 0.115
-    hum.connect(gain)
-    gain.connect(bed)
-    hum.start()
+  for (const v of voices) v.source.stop()
+  loops.clear()
+  previous.clear()
+  background()
+  if (next === 'expedition') {
     ambientTimer = window.setInterval(() => {
-      play(bed, 120, 55, 3, 0.17, true)
-      if (Math.random() < 0.4) play(bed, 184, 213, 0.5, 0.035)
-      else play(bed, 96, 43, 1.9, 0.07, true, 0.45)
-      if (Math.random() < 0.24) play(bed, 256, 328, 0.65, 0.013, false, 0.2)
-    }, 5200)
-  } else if (next !== 'house') {
-    const notes =
-      next === 'loss' ? [196, 164, 146, 98] : next === 'win' ? [146, 220, 293, 370] : [110, 165, 146, 123]
-    notes.forEach((n, i) => play(music, n, n, 2.5, 0.15, false, i * 0.46))
+      if (Math.random() < 0.55) play('distant', bed, 2)
+      else play('creature', bed, 3)
+    }, 7500)
   }
+}
+
+export function environment(ruins: boolean, pulse: number, urgency: number) {
+  // Suspense may retain the previous house for a frame while the bunker loads.
+  if (phase !== (ruins ? 'expedition' : 'house')) return
+  if (ruins) {
+    layer('wind', 0.85, true)
+    layer('fire', 1.15, true)
+    layer('dark', 0.19, true)
+  } else layer('siren', (0.52 + 0.6 * urgency) * (0.72 + 0.28 * pulse), true, 7)
+}
+
+export function radioFrame(time: number, moving: boolean, success: boolean) {
+  if (!ctx || phase !== 'bunker') return
+  const clarity = success ? Math.min(1, Math.max(0, (time - 2.75) / 1.35)) : 0
+  layer('static', (moving ? 44 : 13) * (1 - 0.94 * clarity))
+  layer('tune', moving ? 1.1 * (1 - 0.8 * clarity) : 0)
+  if (time > 0.85) {
+    const voice = layer('chatter', (moving ? 0.09 : 0.23) + 0.4 * clarity)
+    voice?.filter?.frequency.setTargetAtTime(570 + clarity * 5400, ctx.currentTime, 0.06)
+  } else stop('chatter')
 }

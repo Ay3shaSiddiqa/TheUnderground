@@ -341,3 +341,26 @@
   height: 10%;
   filter: drop-shadow(0 0 6px #b6eb47);
 }
+
+.exposure {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse closest-side, transparent 56%, var(--edge) 119%);
+}
+.raid { --edge: #700604; }
+.toxic { --edge: #245608; }
+.exposure-health {
+  margin-top: .2em;
+  height: .34em;
+  background: #2d170f;
+  border: 2px solid #241307;
+  border-radius: 3px;
+}
+.exposure-health > div {
+  height: 100%;
+  background: #d7b974;
+  transform-origin: left;
+  transition: transform .36s ease-out;
+}

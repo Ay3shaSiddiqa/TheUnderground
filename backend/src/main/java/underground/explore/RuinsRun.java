@@ -14,6 +14,7 @@ final class RuinsRun implements Serializable {
     private static final double[][] FIRES={{6,1.43},{12.2,1.43},{5.93,10.06},{17.5,10.2}};
     final int actor,duration;
     private int health,gear,elapsed,nextUse,nextHit,nextSmoke,uses;
+    private final int exposureIntervalMs, exposureDamage;
     boolean safe;
     private final List<Creature> pack=new ArrayList<>();
     private final List<Integer> crates=new ArrayList<>();
@@ -63,6 +64,8 @@ final class RuinsRun implements Serializable {
     RuinsRun(long seed,int day,int actor,int health,int[] equipment,List<Scavenge.Spot> loot){
         this.actor=actor;
         this.health=health;
+        exposureIntervalMs=day<=21 ? 1000 : 3000;
+        exposureDamage=day<=7 ? 2 : 1;
         duration=Math.clamp(Integer.getInteger("underground.expedition.seconds",60),1,600)*1000;
         for(int i=1;i<equipment.length;i++)if(equipment[i]!=0){
             if(gear!=0 || equipment[i]!=1 || !ItemRules.expeditionKit(i))
@@ -110,6 +113,7 @@ final class RuinsRun implements Serializable {
         }
     }
     boolean open(int id){return crates.remove(Integer.valueOf(id));}
+    int resultHealth(){return health;}
     boolean dead(){return health<=0;}
     boolean worn(){return uses>=3 && (gear==AXE || gear==GUN);}
     int elapsed(){return elapsed;}
@@ -120,10 +124,20 @@ final class RuinsRun implements Serializable {
     void tick(int ms,double x,double z){
         int last=elapsed;
         elapsed+=ms;
+        // For in-flight saves from the previous balance, recover the day range from the old interval.
+        int interval=exposureIntervalMs==3000 ? 3000 : 1000;
+        int damage=exposureDamage==0 ? (exposureIntervalMs<=1000 ? 2 : 1) : exposureDamage;
+        if(gear==MASK && damage==1) interval=(int)Math.round(interval/(1-MASK_REDUCTION));
+        else damage=environmentalDamage(damage,gear==MASK);
+        int loss=(elapsed/interval-last/interval)*damage;
+        if(loss>0){
+            health=Math.max(0,health-loss);
+            if(dead())return;
+        }
         if(elapsed/50==last/50)return;
-        if(gear!=MASK && elapsed>=nextSmoke)for(var fire:FIRES){
+        if(elapsed>=nextSmoke)for(var fire:FIRES){
             if(Math.hypot(x-fire[0],z-fire[1])<1.24){
-                health=Math.max(0,health-3);
+                health=Math.max(0,health-environmentalDamage(2,gear==MASK));
                 nextSmoke=elapsed+1200;
                 break;
             }
@@ -137,7 +151,7 @@ final class RuinsRun implements Serializable {
                 c.mode=distance<.74?"Attack":"Chase";
                 if(distance<.74){
                     if(elapsed>=nextHit){
-                        health=Math.max(0,health-7);
+                        health=Math.max(0,health-attackDamage(c.id%2==0 ? "RAT" : "ROACH"));
                         nextHit=elapsed+1100;
                         flee(c,x,z);
                     }
@@ -163,7 +177,8 @@ final class RuinsRun implements Serializable {
         if(elapsed<nextUse)return null;
         nextUse=elapsed+450;
         if(gear==MEDKIT && health<100 && bag.consume(MEDKIT)){
-            health=Math.min(100,health+35);gear=0;uses++;
+            health=Math.min(100,health+35);
+            gear=0;uses++;
             return "Wounds dressed";
         }
         if(gear==MAP && !loot.isEmpty()){

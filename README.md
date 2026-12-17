@@ -13,7 +13,9 @@ Open http://127.0.0.1:5173 and click **Click to start**. A new game gives you 60
 - Press **E** beside a highlighted supply or survivor. Each companion uses two slots. Bring them to the hatch and press **F** before time runs out. Ahsan and the companions you shelter enter Day 1. Large items occupy two of your four slots.
 - Return to the yellow markings by the hallway hatch and press **F** to deposit everything. Repeat until time expires. Only deposited supplies reach Day 1. Each can or bottle provides three personal rations.
 - **Escape** pauses or closes the notebook. Use **Save & leave** while paused. In the bunker, **J** toggles the register.
-- Open the notebook’s expedition tab and choose an eligible survivor and up to one item. In the ruins, move as before. Press **E** to search a crate and again to collect its contents. Left-click to use equipment or defend yourself. Return to the yellow exit and press **F** to bring supplies home. Missing the deadline costs the explorer and the load.
+- Open the notebook’s expedition tab and choose an eligible survivor and optionally equip a usable gas mask. In the ruins, move as before. Press **E** to search a crate and again to collect its contents. Left-click to defend yourself. Return to the yellow exit and press **F** to bring supplies home. Missing the deadline costs the explorer and the load.
+
+Expedition exposure costs 2 HP per second on days 1–7, 1 HP per second on days 8–21 and 1 HP every 3 seconds from day 22 onward. Cockroaches deal 2 HP per hit and rats deal 4 HP. At zero HP the explorer dies immediately. A gas mask halves exposure damage and reduces smoke damage, leaving creature attacks unchanged. The survivor keeps their remaining HP on return. See [audio credits](AUDIO_CREDITS.md).
 
 Expeditions last 60 seconds by default. For a 90-second run, start with `JAVA_TOOL_OPTIONS=-Dunderground.expedition.seconds=90 npm run dev`. The setting accepts 1–600 seconds and leaves the opening timer unchanged.
 

@@ -148,8 +148,8 @@ public final class Exploration implements java.io.Serializable {
         }
 
         if (!initial) {
-            if (ticks % 20 == 0 && world.map.get(x, z) == TileMap.HAZARD && !bag.has(ItemRules.MASK)) {
-                hurt(7);
+            if (ticks % 20 == 0 && world.map.get(x, z) == TileMap.HAZARD) {
+                hurt(ItemRules.environmentalDamage(3, bag.gear()[ItemRules.MASK] > 0));
             }
             if (ticks % 8 == 0) {
                 enemies();
@@ -361,11 +361,7 @@ public final class Exploration implements java.io.Serializable {
             if (d <= 1) {
                 e.state = "ATTACKING";
                 if (ticks % 40 == 0) {
-                    hurt(switch (e.type) {
-                        case "MUTANT" -> 18;
-                        case "HOUND" -> 12;
-                        default -> 5;
-                    });
+                    hurt(ItemRules.attackDamage(e.type));
                 }
             } else if (d <= 7) {
                 e.state = "CHASING";

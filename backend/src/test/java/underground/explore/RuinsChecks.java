@@ -59,13 +59,22 @@ public final class RuinsChecks {
         assert resumed.result().loot()[2]==6;
         g.begin();
         g.advance(g.view().remainingMs());
-        assert g.finished() && !g.result().safe() && g.result().timedOut();
+        assert g.finished() && !g.result().safe() && !g.result().timedOut() && g.result().health()==0;
         assert Arrays.stream(g.result().loot()).sum()==0;
         var fight=start(12,actor,6);
         alongHall(fight,-1,790);
         int count=fight.view().mission().enemies().size();
         fight.use();
         assert fight.view().mission().enemies().size()==count-1:fight.view().mission();
+        var bare=start(12,actor,0);
+        var masked=start(12,actor,4);
+        for(var run:List.of(bare,masked)){
+            alongHall(run,-1,790);
+            run.advance(600);
+        }
+        // The same encounter deals the same physical hit after removing one second of exposure.
+        assert Set.of(94,96).contains(bare.view().mission().health());
+        assert bare.view().mission().health()+1==masked.view().mission().health();
         var hit=start(12,actor,3);
         alongHall(hit,-1,790);
         hit.advance(600);
@@ -106,6 +115,45 @@ public final class RuinsChecks {
         assert layouts.size()==100;
         System.out.println("Ruins paths: "+reached.size()+" connected cells, 100 layouts");
     }
+    static void drain() throws Exception {
+        for(int day:new int[]{1,7,8,21,22,30}){
+            int interval=day<=21 ? 1000 : 3000;
+            int damage=day<=7 ? 2 : 1;
+            var g=new Scavenge(42,day,1,80,new int[16]);
+            g.begin();
+            g.advance(interval-1);
+            assert g.view().mission().health()==80;
+            g.suspend();
+            g=restore(g);
+            g.advance(5000);
+            g.begin();
+            g.advance(1);
+            assert g.view().mission().health()==80-damage;
+            g.advance(2*interval);
+            assert g.view().mission().health()==80-3*damage;
+            g=restore(g);
+            g.deposit();
+            assert g.result().safe() && g.result().health()==80-3*damage;
+            int[] mask=new int[16];
+            mask[4]=1;
+            var protectedRun=new Scavenge(42,day,1,80,mask);
+            protectedRun.begin();
+            protectedRun.advance((day<=7 ? 1000 : 2*interval)-1);
+            assert protectedRun.view().mission().health()==80;
+            protectedRun.advance(1);
+            protectedRun=restore(protectedRun);
+            protectedRun.deposit();
+            assert protectedRun.result().health()==79;
+            assert protectedRun.result().equipment()[4]==1;
+        }
+        var g=new Scavenge(42,1,1,3,new int[16]);
+        g.begin();
+        g.advance(1999);
+        assert !g.finished() && g.view().mission().health()==1;
+        g.advance(1);
+        g.deposit();
+        assert g.finished() && !g.result().safe() && g.result().health()==0;
+    }
     static void timingAndWear(){
         String key="underground.expedition.seconds";
         String previous=System.setProperty(key,"2");
@@ -132,6 +180,7 @@ public final class RuinsChecks {
         }
     }
     public static void main(String[] args)throws Exception{
+        drain();
         timingAndWear();
         verifyFloor();
         for(int actor=1;actor<=4;actor++)exercise(actor);

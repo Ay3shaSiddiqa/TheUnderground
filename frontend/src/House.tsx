@@ -1,3 +1,4 @@
+import { Exposure, HealthBar } from './Exposure'
 import { memo, useEffect, useRef } from 'react'
 import { command, type Trip } from './notebook/runtime'
 import { ITEM_NAMES, type ItemId, SURVIVOR_IDS, nameFor } from './notebook/model'
@@ -125,11 +126,6 @@ export default function House({ trip: t, paused }: { trip: Trip; paused: boolean
   useEffect(() => {
     if (nearbyEnemy && !paused) sound('creature')
   }, [nearbyEnemy, paused])
-  const lastHealth = useRef(t.health)
-  useEffect(() => {
-    if (t.health < lastHealth.current) sound('hurt')
-    lastHealth.current = t.health
-  }, [t.health])
   current.current = t
   const ruins = t.mode === 'EXPEDITION',
     seconds = Math.ceil(t.remainingMs / 1000)
@@ -281,7 +277,7 @@ export default function House({ trip: t, paused }: { trip: Trip; paused: boolean
       <aside>
         <div className={'watch ' + (seconds <= 10 ? 'urgent' : '')}>{seconds}</div>
         <h2>{label(100 + t.actorId)}</h2>
-        <div>{ruins ? 'Health ' + t.health : 'Rescued ' + t.rescued.length + ' / 3'}</div>
+        <div>{ruins ? 'Health ' + t.health : 'Rescued ' + t.rescued.length + ' / 3'}{ruins && <HealthBar health={t.health} />}</div>
         <div className="slots">
           {t.slots.map((id, i) => (
             <button
@@ -311,6 +307,7 @@ export default function House({ trip: t, paused }: { trip: Trip; paused: boolean
         </div>
         <p>{t.notice.replace(/Collected (\d+)/, (_, i) => 'Collected ' + label(+i))}</p>
       </aside>
+      {!paused && <Exposure ruins={ruins} remaining={t.remainingMs} />}
     </main>
   )
 }

@@ -74,6 +74,7 @@ function Catch({loop,image,withCatcher}:{withCatcher:boolean;loop:boolean;image:
   const rig=useMemo(()=>makeAction(image,rat.image,withCatcher),[image,rat,withCatcher])
   useEffect(()=>()=>rig.texture.dispose(),[rig])
   useClip(catchClip,{loop,sample:(pose,time,previous)=>{
+    if(previous===0 || time<previous) sound('rat')
     if(previous<squeakAt && time>=squeakAt) {sound('cage');sound('rat')}
     if(time<previous || (time>=.38 && previous<=4.18)) rig.draw(pose)
   }})

@@ -5,7 +5,6 @@ import {
   eligible,
   eventForSurvivors,
   ITEM_NAMES,
-  ITEM_SLOTS,
   statusFor,
   SURVIVOR_IDS,
   type DiaryEntry,
@@ -19,17 +18,8 @@ import { ItemIcon, Portrait } from './art'
 import './notebook.css'
 
 const sections: Section[] = ['diary', 'rations', 'expedition', 'events']
-const equipment: ItemId[] = [3, 4, 5, 6, 7, 8, 12, 13]
-const benefit: Partial<Record<ItemId, string>> = {
-  3: 'Click to heal after taking damage.',
-  4: 'Filters smoke around the embers.',
-  5: 'Click to drive off creatures at range.',
-  6: 'Click to drive off nearby creatures.',
-  7: 'Click to scatter nearby creatures with static.',
-  8: 'Click for the direction of nearby loot.',
-  12: 'Reduces the distance at which creatures notice you.',
-  13: 'Expands the bag to eight slots.',
-}
+const eventEquipment: ItemId[] = [3, 4, 5, 6, 7, 8, 12, 13]
+const hasMask = (n: ReturnType<typeof useNotebook>) => n.inventory[4] > 0 && !n.damaged?.includes(4)
 const art = '/assets/ui/journal/'
 function Decision({ yes = false }: { yes?: boolean }) {
   return <img className="nb-decision" src={art + (yes ? 'yes' : 'no') + '.png'} alt="" draggable={false} />
@@ -40,9 +30,9 @@ function ResourceDeltas({ deltas }: { deltas?: DiaryEntry['deltas'] }) {
   return deltas?.length ? (
     <div className="nb-deltas">
       {deltas.map((d, i) => (
-        <span key={i}>
-          {d.amount > 0 ? '+' : ''}
-          {d.amount}
+        <span key={i} className={d.amount > 0 ? 'gain' : 'loss'}>
+          {d.amount > 0 ? '+' : '−'}
+          {Math.abs(d.amount)}
           <ItemIcon id={d.itemId} size={39} />
         </span>
       ))}
@@ -66,13 +56,17 @@ function useDiaryPages(entries: DiaryEntry[]) {
       const out: DiaryEntry[][] = [[]]
       let used = 0
       for (const entry of entries) {
-        for (const paragraph of entry.paragraphs) {
+        for (const [index, paragraph] of entry.paragraphs.entries()) {
           const p = document.createElement('p')
           p.textContent = paragraph
           probe.append(p)
           const h = p.offsetHeight + 12
           p.remove()
-          if (used + h > height && out[out.length - 1].length) {
+          const reserve =
+            index === entry.paragraphs.length - 1 && entry.deltas?.length
+              ? Math.ceil(entry.deltas.length / 4) * 48 + 10
+              : 0
+          if (used + h + reserve > height && out[out.length - 1].length) {
             out.push([])
             used = 0
           }
@@ -155,21 +149,18 @@ function showItemInUse() {
   characterStore.loopDice(false)
   characterStore.loopTreatment(false)
   characterStore.loopRat(false)
-  sound(
-    scene.startsWith('MEDKIT')
-      ? 'wrap'
-      : scene === 'PLAYING_CARDS'
-        ? 'slide'
-        : scene === 'ARM_WRESTLING'
-          ? 'creak'
-          : scene === 'USING_RADIO'
-            ? 'radio'
-            : scene === 'BUG_SPRAY'
-              ? 'spray'
-              : scene === 'PLAYING_BOARD_GAMES'
-                ? 'dice'
-                : 'paper',
-  )
+  if (!['USING_RADIO', 'BUG_SPRAY', 'RAT_CATCHER'].includes(scene))
+    sound(
+      scene.startsWith('MEDKIT')
+        ? 'wrap'
+        : scene === 'PLAYING_CARDS'
+          ? 'slide'
+          : scene === 'ARM_WRESTLING'
+            ? 'creak'
+            : scene === 'PLAYING_BOARD_GAMES'
+              ? 'dice'
+              : 'paper',
+    )
   notebookStore.close()
   window.clearTimeout(returnTimer)
   returnTimer = window.setTimeout(
@@ -179,7 +170,7 @@ function showItemInUse() {
       characterStore.reset()
       notebookStore.open()
     },
-    scene.startsWith('MEDKIT') || scene === 'RAT_CATCHER' ? 4900 : 3800,
+    scene.startsWith('MEDKIT') || scene === 'RAT_CATCHER' || scene === 'USING_RADIO' ? 4900 : 3800,
   )
 }
 
@@ -347,27 +338,26 @@ function ExpeditionPage() {
   if (step === 2)
     return (
       <div className="nb-expedition">
-        <p className="nb-lead">Choose one item or leave empty-handed.</p>
+        <p className="nb-lead">{hasMask(n) ? 'Take the gas mask?' : 'Ready to leave.'}</p>
         {review}
-        <div className="nb-equipment-grid">
-          {equipment.map((id) => (
+        {hasMask(n) && (
+          <div className="nb-equipment-grid nb-mask">
             <button
-              key={id}
-              className={`nb-equipment ${trip.equipment.includes(id) ? 'selected' : 'muted'}`}
-              disabled={n.inventory[id] < 1 || n.damaged?.includes(id)}
-              onClick={() => notebookStore.equipment(id)}
-              aria-pressed={trip.equipment.includes(id)}
-              title={`${ITEM_NAMES[id]} — ${n.inventory[id]} available, ${ITEM_SLOTS[id]} slots`}
+              className={`nb-equipment ${trip.equipment.includes(4) ? 'selected' : 'muted'}`}
+              onClick={() => notebookStore.equipment(4)}
+              aria-pressed={trip.equipment.includes(4)}
+              title="Gas mask · 1 slot"
             >
-              <ItemIcon id={id} size={67} />
+              <ItemIcon id={4} size={67} />
               <span>
-                {ITEM_NAMES[id]} ×{n.inventory[id]}
+                {ITEM_NAMES[4]} ×{n.inventory[4]}
               </span>
             </button>
-          ))}
-        </div>
+          </div>
+        )}
         <p className="nb-small-note">
-          {benefit[trip.equipment[0]] ?? 'Select Next to leave.'} Press F at the hatch to return.
+          {hasMask(n) && 'The mask reduces radiation and smoke damage.'} Select Next to leave. Press F at the
+          hatch to return.
         </p>
       </div>
     )
@@ -395,13 +385,15 @@ function EventControls({ event }: { event: NotebookEvent }) {
   const selected = n.eventSelections[event.id]
   const person = n.eventCharacters[event.id]
   const item = n.eventItems[event.id]
-  if (event.resolved)
+  if (event.resolved) {
+    const outcome = n.diary.find((d) => d.id === 'result-' + event.id)
     return (
-      <p className="nb-event-result">
-        {n.diary.find((d) => d.id === 'result-' + event.id)?.paragraphs[0] ||
-          'This decision has been recorded.'}
-      </p>
+      <>
+        <p className="nb-event-result">{outcome?.paragraphs[0] || 'This decision has been recorded.'}</p>
+        <ResourceDeltas deltas={outcome?.deltas} />
+      </>
     )
+  }
   if (event.id === 'event-10' || event.id === 'event-26') {
     const offer = event.choices[0],
       gift = event.id === 'event-10' ? 2 : 3
@@ -480,7 +472,7 @@ function EventControls({ event }: { event: NotebookEvent }) {
           <>
             <p>What should they take?</p>
             <div className="nb-equipment-grid nb-event-equipment">
-              {equipment
+              {eventEquipment
                 .filter((id) => n.inventory[id] > 0)
                 .map((id) => (
                   <button
@@ -725,11 +717,11 @@ export default function SurvivalNotebook() {
         notebookStore.notice('Choose an explorer first.')
         return
       }
-      if (n.expedition.preparing && n.page < 2) {
+      if (n.expedition.preparing && n.page < (hasMask(n) || preview ? 2 : 1)) {
         notebookStore.page(n.page + 1)
         return
       }
-      if (!preview && n.expedition.preparing && n.page === 2) {
+      if (!preview && n.expedition.preparing && (n.page === 2 || !hasMask(n))) {
         if (!busyRef.current) {
           busyRef.current = true
           try {

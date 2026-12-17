@@ -233,3 +233,17 @@ test('danger can appear without its remedy and untreated fever can be cancelled 
   }
   assert.ok(found)
 })
+
+test('expedition selection accepts only an owned mask and does not consume it', () => {
+  store.stock(4, 0)
+  store.equipment(4)
+  store.stock(3, 1)
+  store.equipment(3)
+  assert.deepEqual(state().expedition.equipment, [])
+  store.stock(4, 1)
+  store.equipment(4)
+  assert.deepEqual(state().expedition.equipment, [4])
+  assert.equal(state().inventory[4], 1)
+  store.equipment(4)
+  assert.deepEqual(state().expedition.equipment, [])
+})

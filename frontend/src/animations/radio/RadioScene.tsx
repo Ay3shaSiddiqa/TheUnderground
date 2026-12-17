@@ -1,3 +1,5 @@
+import { radioFrame, stop } from '../../sound'
+import { preview, useCampaign } from '../../notebook/runtime'
 import type { Cast } from '../../scenes/bunker/useBunkerCast'
 import { useClip, channels } from '../playback'
 import { useLoader } from '@react-three/fiber'
@@ -50,7 +52,18 @@ function Tuning({hand}:{hand:boolean}) {
     return { geometry, position, rest, weights }
   },[])
   useEffect(() => () => rig.geometry.dispose(),[rig])
-  useClip(tuning,{sample:({turn})=>{
+  const {data} = useCampaign()
+  const incident = data?.events.filter(e => e.choice >= 0 && e.actions[0].animation === 'TUNING_RADIO').at(-1)
+  const signal = preview || (incident?.choice === 0 && [14,27,35].includes(incident.id))
+  const previousTurn = useRef(0)
+  useEffect(() => () => {
+    stop('static',.04)
+    stop('tune',.04)
+    stop('chatter',.04)
+  }, [])
+  useClip(tuning,{loop:preview,sample:({turn},time)=>{
+    radioFrame(time, turn !== previousTurn.current, signal)
+    previousTurn.current = turn
     const { position, rest, weights } = rig
     for (let i = 0; i < position.count; i++) {
       if (!weights[i]) continue

@@ -1,3 +1,5 @@
+import { layer, stop } from '../../sound'
+import { bugSprayConfig } from './bugSprayConfig'
 import { useEffect, useMemo } from 'react'
 import { channels, useClip } from '../playback'
 import { BufferGeometry, BufferAttribute, DynamicDrawUsage, ShaderMaterial } from 'three'
@@ -24,7 +26,10 @@ export function BugSprayEffect({ active, origin, target, loop=false, onComplete 
     fragmentShader:`varying float alpha; void main(){float r=length(gl_PointCoord-.5)*2.;float soft=exp(-r*r*2.)*(1.-smoothstep(.7,1.,r));gl_FragColor=vec4(1.,.96,.87,alpha*soft);}`,
   }),[])
   useEffect(()=>()=>{geometry.dispose();material.dispose()},[geometry,material])
+  useEffect(() => () => stop('spray'), [])
   useClip(nozzle,{loop,sample:({pressure},_t,_previous,delta,{gl,camera,size})=>{
+    if (active && _t < bugSprayConfig.sprayDuration) layer('spray', 15*pressure, false, .39)
+    else stop('spray')
     material.uniforms.pressure.value=pressure
     material.uniforms.pixelScale.value=size.height*gl.getPixelRatio()*camera.projectionMatrix.elements[5]/2
     const done=pool.update(Math.min(delta,.1),active,loop,origin,target)

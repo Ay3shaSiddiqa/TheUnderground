@@ -19,11 +19,11 @@ export function CharacterLayer({ character, dimensions, order, sick, injured, se
   const idleTexture = useArtworkTexture(character.assets.idle_sitting)
   const exhaustedTexture = useArtworkTexture(character.exhausted.asset)
   const sickTexture = useArtworkTexture(character.sick.asset)
-  const injuryTexture=useArtworkTexture('/assets/house/'+(15+Number(character.id.slice(-1)))+'.webp')
+  const injuryTexture = useArtworkTexture(character.injured.asset)
   if (sick || injured) {
-    // Sick poses keep their hands close to the chest, entirely behind the table.
-    const [x, y, z] = imageToWorld(character.sick.feet, dimensions, 1.5)
-    const height = character.sick.height * dimensions.height
+    const placement = sick ? character.sick : character.injured
+    const [x, y, z] = imageToWorld(placement.feet, dimensions, 1.5)
+    const height = placement.height * dimensions.height
     const pose = sick ? sickTexture : injuryTexture
     const image = pose.image as HTMLImageElement
     return <group name={character.id} position={[x, y + height / 2, z]}

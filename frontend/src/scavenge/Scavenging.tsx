@@ -1,3 +1,4 @@
+import { Exposure, HealthBar } from '../Exposure'
 import { Canvas, createPortal, useFrame, useLoader } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as T from 'three'
@@ -214,7 +215,7 @@ function Actors({ state, paused, focus }: { state: Opening; paused: boolean; foc
   const target = useRef(0)
   useEffect(() => {
     const last = previous.current
-    if (last.mission?.health && state.mission && last.mission.health > state.mission.health) sound('hurt')
+    if (!paused && state.mission && Math.hypot(state.vx,state.vz) > .3) sound('step')
     if (state.mission && last.mission?.uses !== state.mission.uses) {
       reach.current = 0
       const closest = state.mission.enemies
@@ -458,6 +459,7 @@ export default function Scavenging({ opening: s, paused }: { opening: Opening; p
           <Ready onReady={ready} />
         </Suspense>
       </Canvas>
+      {loaded && s.ready && !paused && <Exposure ruins={!!mission} remaining={s.remainingMs} />}
       {!loaded ? (
         <div className="loading">{mission ? 'Entering the ruins…' : 'Opening Juniper House…'}</div>
       ) : (
@@ -466,6 +468,7 @@ export default function Scavenging({ opening: s, paused }: { opening: Opening; p
           {mission && (
             <div className="mission-health">
               {nameFor(SURVIVOR_IDS[mission.actorId - 1])} · ♥ {mission.health}
+              <HealthBar health={mission.health} />
             </div>
           )}
           {mission && (

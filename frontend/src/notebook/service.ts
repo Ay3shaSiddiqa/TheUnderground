@@ -5,7 +5,6 @@ import {
   eventForSurvivors,
   eligible,
   eventCatalogue,
-  ITEM_SLOTS,
   nameFor,
   SURVIVOR_IDS,
   type DiaryEntry,
@@ -372,16 +371,9 @@ export const notebookStore = {
       set({ expedition: { ...snapshot.expedition, survivorId: id }, notice: '' })
   },
   equipment(itemId: ItemId) {
-    if (!itemAvailable(itemId) || [1, 2].includes(itemId)) return
-    const current = snapshot.expedition.equipment
-    const next = current.includes(itemId) ? current.filter((v) => v !== itemId) : [...current, itemId]
-    const capacity = next.includes(13) ? 8 : 4
-    const used = next.reduce((sum, id) => sum + ITEM_SLOTS[id], 0)
-    if (used > capacity) {
-      set({ notice: 'The equipment will not fit in the carrying bag.' })
-      return
-    }
-    set({ expedition: { ...snapshot.expedition, equipment: next, capacity }, notice: '' })
+    if (itemId !== 4 || !itemAvailable(itemId) || snapshot.damaged?.includes(itemId)) return
+    const equipment = snapshot.expedition.equipment.includes(itemId) ? [] : [itemId]
+    set({ expedition: { ...snapshot.expedition, equipment, capacity: 4 }, notice: '' })
   },
   selectEvent(choiceId: string) {
     const e = currentEvent()

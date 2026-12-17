@@ -1,0 +1,12 @@
+25/70/5
+500 unique, {DECEASED=1, FORGOTTEN=247, MILITARY_RESCUE=167, NEIGHBOUR_RESCUE=85}; ordinary 0/1/2 [2897, 8012, 568] of 11477; quiet 2897/14495; overrides 3018; chains 2295; duplicate attempts rejected 12442
+Pressure: [474, 1021, 1575, 1461] / [2305, 2328, 2548, 1967]
+Mean final day 29.990; incidents/day 0.858; repeated 2719; rations food 15006 water 24013; accepted 14/29 183/167
+Deaths {an untreated injury=150, contaminated water=5, dehydration=16, illness=88, starvation=37, ventilation failure=7} strategies {minimal/FORGOTTEN=100, regular/FORGOTTEN=61, regular/MILITARY_RESCUE=163, regular/NEIGHBOUR_RESCUE=76, risk/DECEASED=1, risk/FORGOTTEN=86, risk/MILITARY_RESCUE=4, risk/NEIGHBOUR_RESCUE=9}
+Appearances: {1=786, 2=728, 3=604, 4=675, 5=210, 6=692, 7=432, 8=503, 9=227, 10=329, 11=492, 12=537, 13=206, 14=252, 15=282, 16=181, 17=238, 18=207, 19=359, 20=571, 21=309, 22=321, 23=81, 24=216, 25=6, 26=213, 27=500, 28=264, 29=202, 30=499, 31=102, 32=429, 33=298, 34=68, 35=182, 36=241}
+35/60/5
+500 unique, {DECEASED=4, FORGOTTEN=248, MILITARY_RESCUE=178, NEIGHBOUR_RESCUE=70}; ordinary 0/1/2 [4096, 6971, 579] of 11646; quiet 4096/14491; overrides 2845; chains 2088; duplicate attempts rejected 11214
+Pressure: [415, 884, 1424, 1290] / [2013, 2108, 2279, 1729]
+Mean final day 29.982; incidents/day 0.774; repeated 2137; rations food 15113 water 24177; accepted 14/29 155/178
+Deaths {an untreated injury=126, contaminated water=1, dehydration=23, illness=71, starvation=31, ventilation failure=4} strategies {minimal/FORGOTTEN=100, regular/FORGOTTEN=58, regular/MILITARY_RESCUE=176, regular/NEIGHBOUR_RESCUE=66, risk/DECEASED=4, risk/FORGOTTEN=90, risk/MILITARY_RESCUE=2, risk/NEIGHBOUR_RESCUE=4}
+Appearances: {1=740, 2=614, 3=533, 4=538, 5=189, 6=602, 7=404, 8=456, 9=212, 10=283, 11=451, 12=489, 13=206, 14=228, 15=238, 16=150, 17=210, 18=186, 19=323, 20=476, 21=298, 22=290, 23=73, 24=167, 25=7, 26=201, 27=500, 28=266, 29=216, 30=497, 31=99, 32=393, 33=242, 34=61, 35=153, 36=223}
