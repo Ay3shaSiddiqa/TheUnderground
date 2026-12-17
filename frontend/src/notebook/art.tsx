@@ -15,9 +15,9 @@ export function ItemIcon({ id, size = 58 }: { id: ItemId; size?: number }) {
 }
 const portraitSource: Record<SurvivorId, string> = {
   ahsan: 'character-1',
-  hamza: 'character-2',
-  riya: 'character-3',
-  areeba: 'character-4',
+  bakar: 'character-2',
+  ayesha: 'character-3',
+  kiran: 'character-4',
 }
 export function Portrait({
   survivor,

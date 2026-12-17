@@ -58,10 +58,10 @@ export function DiceThrowAnimation({cast,player,x,y,scale,loop}:Props) {
   const {width,height}=player.image
   const surface=useMemo(()=>playerGeometry(width,height),[width,height])
   useEffect(()=>()=>surface.dispose(),[surface])
-  // Match the resting hands in the other three Ludo poses if Hamza is absent.
-  const animatedWrist = cast.has('hamza')
+  // Match the resting hands in the other three Ludo poses if Bakar is absent.
+  const animatedWrist = cast.has('bakar')
   const [wristX,wristY] = animatedWrist ? [x+pivotX*scale,y+pivotY*scale]
-    : cast.has('riya') ? [878,601] : cast.has('ahsan') ? [436,630] : [1072,628]
+    : cast.has('ayesha') ? [878,601] : cast.has('ahsan') ? [436,630] : [1072,628]
   const root=useRef<Group>(null)
   const clip=useMemo(()=>throwClip(wristX,wristY,animatedWrist),[wristX,wristY,animatedWrist])
   useClip(clip,{root,loop})
@@ -74,7 +74,7 @@ export function DiceThrowAnimation({cast,player,x,y,scale,loop}:Props) {
   return <group ref={root}>
     <ambientLight intensity={1.65}/>
     <directionalLight position={[-200,500,300]} intensity={2.2}/>
-    {animatedWrist && <mesh userData={{characterName:"hamza"}} name="thrower" args={[surface]} scale={scale} renderOrder={10}
+    {animatedWrist && <mesh userData={{characterName:"bakar"}} name="thrower" args={[surface]} scale={scale} renderOrder={10}
       position={[x+width*scale/2,-y-height*scale/2,1]}>
       <meshBasicMaterial map={player} transparent alphaTest={.12} depthWrite={false} toneMapped={false}/>
     </mesh>}

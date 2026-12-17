@@ -25,6 +25,7 @@ public final class SurvivalGame {
                        ExpeditionTicket ticket, ReturnData delayed, int completedDays, boolean arrived)
             implements Serializable {}
 
+    static final List<String> NAMES = List.of("Ahsan", "Bakar", "Ayesha", "Kiran");
     private final long seed;
     private final EventScheduler scheduler;
     private final Roster roster = new Roster();
@@ -44,7 +45,7 @@ public final class SurvivalGame {
         this.seed = seed;
         scheduler = new EventScheduler(new SplittableRandom(seed).nextLong(), Objects.requireNonNull(chances));
         int id = 0;
-        for (String name : List.of("Ahsan", "Hamza", "Riya", "Areeba"))
+        for (String name : NAMES)
             roster.add(new Survivor(++id, name, "Survivor"));
         scheduler.generate(day, inventory, roster, false);
     }

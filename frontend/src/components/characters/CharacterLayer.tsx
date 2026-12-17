@@ -41,7 +41,7 @@ export function CharacterLayer({ character, dimensions, order, sick, injured, se
     position={[anchor[0]+(.5-pivot.u)*width, anchor[1]+(pivot.v-.5)*height, anchor[2]]}>
     {exhausted ? <>
       <ExhaustionAnimation character={character} texture={texture} width={width} height={height} section={section} order={renderOrder} />
-      {(character.name !== 'riya' || section) && <SweatEffect character={character} width={width} height={height} order={renderOrder} />}
+      {(character.name !== 'ayesha' || section) && <SweatEffect character={character} width={width} height={height} order={renderOrder} />}
     </> : character.depth === 'front' && !section ? <>
       {/* Keep the resting arms over the wood and both knees behind the apron. */}
       <IdleBreathing name={character.name} texture={texture} width={width} height={height} order={order} end={.54} />

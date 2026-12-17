@@ -45,8 +45,8 @@ export type EventKind =
   | 'CHARACTER_SELECTION'
   | 'CHARACTER_AND_ITEM'
   | 'MULTIPLE_CHOICE'
-export type SurvivorId = 'ahsan' | 'hamza' | 'riya' | 'areeba'
-export const SURVIVOR_IDS: SurvivorId[] = ['ahsan', 'hamza', 'riya', 'areeba']
+export type SurvivorId = 'ahsan' | 'bakar' | 'ayesha' | 'kiran'
+export const SURVIVOR_IDS: SurvivorId[] = ['ahsan', 'bakar', 'ayesha', 'kiran']
 export interface Survivor {
   id: SurvivorId
   name: string
@@ -238,7 +238,7 @@ export function eventForSurvivors(event: NotebookEvent, survivors: Survivor[]): 
       ],
     }
   }
-  if (event.id === 'event-2' && (!present('riya') || !present('areeba'))) {
+  if (event.id === 'event-2' && (!present('ayesha') || !present('kiran'))) {
     return {
       ...event,
       narrative: [
@@ -246,7 +246,7 @@ export function eventForSurvivors(event: NotebookEvent, survivors: Survivor[]): 
       ],
     }
   }
-  if (event.id === 'event-7' && !present('hamza')) {
+  if (event.id === 'event-7' && !present('bakar')) {
     return {
       ...event,
       narrative: [
@@ -254,7 +254,7 @@ export function eventForSurvivors(event: NotebookEvent, survivors: Survivor[]): 
       ],
     }
   }
-  if (event.id === 'event-8' && !present('riya')) {
+  if (event.id === 'event-8' && !present('ayesha')) {
     return {
       ...event,
       choices: event.choices.map((c) =>
@@ -264,7 +264,7 @@ export function eventForSurvivors(event: NotebookEvent, survivors: Survivor[]): 
       ),
     }
   }
-  if (event.id === 'event-13' && !present('areeba')) {
+  if (event.id === 'event-13' && !present('kiran')) {
     return {
       ...event,
       narrative: [

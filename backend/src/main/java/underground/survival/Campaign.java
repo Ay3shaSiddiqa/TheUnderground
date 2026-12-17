@@ -40,6 +40,23 @@ public final class Campaign implements Serializable {
     private boolean paused;
     long revision;
 
+    // Earlier saves store names in both the roster and free-text journal entries.
+    @java.io.Serial
+    private Object readResolve() {
+        if (save == null) return this;
+        boolean renamed = false;
+        for (var person : save.survivors()) {
+            String current = SurvivalGame.NAMES.get(person.id()-1);
+            String old = person.name();
+            if (current.equals(old)) continue;
+            renamed = true;
+            report = report.replace(old, current);
+            for (int i=0; i<log.length; i++) log[i] = log[i].replace(old, current);
+        }
+        if (renamed) save = new SurvivalGame(save).save();
+        return this;
+    }
+
     private void record(String text) {
         var journal = new Journal();
         journal.restore(log);

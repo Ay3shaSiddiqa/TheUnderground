@@ -117,7 +117,7 @@ function pickup() {
   return {map,draw}
 }
 
-// Only Riya's portrait has a separate reaching arm. The other poses play
+// Only Ayesha's portrait has a separate reaching arm. The other poses play
 // a card from their existing fan to the discard pile.
 const playCard = channels('Play card', 3.2, {
   progress:[[0,0],[.25,0],[.95,1],[3.2,1]],
@@ -125,7 +125,7 @@ const playCard = channels('Play card', 3.2, {
 })
 
 function Discard({cast,loop}:{cast:Cast; loop:boolean}) {
-  const [x,y] = cast.has('hamza') ? [650,553] : cast.has('ahsan') ? [478,573] : [1100,568]
+  const [x,y] = cast.has('bakar') ? [650,553] : cast.has('ahsan') ? [478,573] : [1100,568]
   const rig=useMemo(()=>{
     const canvas=document.createElement('canvas')
     canvas.width=1480
@@ -153,7 +153,7 @@ function Discard({cast,loop}:{cast:Cast; loop:boolean}) {
 }
 
 export function CardPickupAnimation({cast,loop}:{cast:Cast;loop:boolean}) {
-  return cast.has('riya') ? <Pickup loop={loop}/> : <Discard cast={cast} loop={loop}/>
+  return cast.has('ayesha') ? <Pickup loop={loop}/> : <Discard cast={cast} loop={loop}/>
 }
 
 function Pickup({loop}:{loop:boolean}) {
@@ -162,7 +162,7 @@ function Pickup({loop}:{loop:boolean}) {
   useClip(loop?cycle:single,{loop,sample:(pose,t,prev)=>{
     if(prev<settled || t<settled || t>=resetStart) rig.draw(pose)
   }})
-  return <group userData={{characterName:"riya"}} position={[930,-595,4]}>
+  return <group userData={{characterName:"ayesha"}} position={[930,-595,4]}>
     <CharacterSprite texture={rig.map} width={180} height={170} renderOrder={40}/>
   </group>
 }

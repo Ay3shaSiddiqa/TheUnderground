@@ -130,17 +130,17 @@ function diaryFor(
         'Ahsan counted the tins twice. The second count was a formal appeal.',
         'Ahsan drew up a fire escape plan. It is one arrow long.',
       ],
-      hamza: [
-        'Hamza is taking requests for dinner. So far he can do soup, or soup in a different bowl.',
-        'Hamza has taught the fan a duet. The fan carries it.',
+      bakar: [
+        'Bakar is taking requests for dinner. So far he can do soup, or soup in a different bowl.',
+        'Bakar has taught the fan a duet. The fan carries it.',
       ],
-      riya: [
-        'Riya made a bookmark from a tin label. At least one thing in here knows its place.',
-        'Riya wants to turn the empty tins into a telephone. Nobody knows who to call.',
+      ayesha: [
+        'Ayesha made a bookmark from a tin label. At least one thing in here knows its place.',
+        'Ayesha wants to turn the empty tins into a telephone. Nobody knows who to call.',
       ],
-      areeba: [
-        'Areeba put a time limit on complaining. The meeting ran over.',
-        'Areeba fixed the squeaky stool. We had been calling that music.',
+      kiran: [
+        'Kiran put a time limit on complaining. The meeting ran over.',
+        'Kiran fixed the squeaky stool. We had been calling that music.',
       ],
     }
     const here = people.filter((s) => eligible(s) && !s.sick && !s.injured)

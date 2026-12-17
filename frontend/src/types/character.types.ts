@@ -2,7 +2,7 @@ import type { ImageAnchor } from './scene.types'
 export type CharacterId = 'character-1' | 'character-2' | 'character-3' | 'character-4'
 export type CharacterAnimationState = 'idle_sitting'
 export type CharacterVisualState = 'IDLE_SITTING' | 'DEHYDRATED_EXHAUSTED'
-export type CharacterName = 'ahsan' | 'hamza' | 'riya' | 'areeba'
+export type CharacterName = 'ahsan' | 'bakar' | 'ayesha' | 'kiran'
 export interface CharacterDefinition {
   id: CharacterId
   name: CharacterName
@@ -26,7 +26,7 @@ export interface CharacterDefinition {
     /** Mouth and forehead locations on the transparent sprite, top-left UV origin. */
     mouth: ImageAnchor
     forehead: ImageAnchor
-    /** Foreground region over the table, used only by Riya's resting head/arms. */
+    /** Foreground region over the table, used only by Ayesha's resting head/arms. */
     foreground?: { u0: number; v0: number; u1: number; v1: number }
   }
 }

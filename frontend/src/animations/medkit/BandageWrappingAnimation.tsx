@@ -18,17 +18,17 @@ const poses: Record<Treatment,Pose> = {
     grip:'M272 366 L319 354 L344 365 L343 380 L327 410 L272 405 Z',
     guide:'M290 329 L323 314 L351 330 L348 350 L331 359 L304 359 L290 355 Z',pivot:[294,344]
   },
-  MEDKIT_RIYA: {
+  MEDKIT_AYESHA: {
     seat:[514,408],scale:.755,shin:[343,405],angle:.54,radius:38,wrist:[234,404],
     grip:'M232 389 L271 371 L296 380 L308 399 L303 406 L287 429 L232 427 Z',
     guide:'M296 317 L319 316 L345 342 L320 386 L301 383 L292 354 Z',pivot:[303,330]
   },
-  MEDKIT_HAMZA: {
+  MEDKIT_BAKAR: {
     seat:[521,401],scale:.78,shin:[362,406],angle:.46,radius:37,wrist:[248,403],
     grip:'M246 386 L289 366 L314 378 L329 401 L308 428 L249 425 Z',
     guide:'M306 330 L325 321 L355 343 L334 385 L305 379 L300 350 Z',pivot:[315,338]
   },
-  MEDKIT_AREEBA: {
+  MEDKIT_KIRAN: {
     seat:[515,393],scale:.755,shin:[368,396],angle:.47,radius:35,wrist:[260,394],
     grip:'M258 375 L308 368 L336 377 L326 416 L258 417 Z',
     guide:'M283 345 L321 327 L346 340 L346 366 L321 371 L285 370 Z',pivot:[289,355]
@@ -47,9 +47,9 @@ const wrap=channels('Bandage wrap',4.8,{
 // These paths use the unmirrored source pixels of each treatment sheet.
 const patientOutline: Record<Treatment,string> = {
   MEDKIT_AHSAN:'M332 0 H656 V592 H224 L231 529 L298 473 L337 397 L346 363 L354 315 L383 269 L378 195 L339 145 Z',
-  MEDKIT_AREEBA:'M347 0 H656 V607 H240 L245 540 L295 474 L327 414 L347 364 L358 316 L371 262 L356 180 Z',
-  MEDKIT_HAMZA:'M338 0 H656 V607 H239 L239 535 L268 514 L289 498 L307 465 L326 410 L342 371 L353 347 L357 314 L354 278 L348 212 Z',
-  MEDKIT_RIYA:'M302 0 H656 V592 H194 L194 551 L202 545 L214 535 L241 513 L238 505 L247 489 L254 487 L256 476 L268 476 L301 416 L334 366 L347 344 L345 317 L353 299 L311 242 Z',
+  MEDKIT_KIRAN:'M347 0 H656 V607 H240 L245 540 L295 474 L327 414 L347 364 L358 316 L371 262 L356 180 Z',
+  MEDKIT_BAKAR:'M338 0 H656 V607 H239 L239 535 L268 514 L289 498 L307 465 L326 410 L342 371 L353 347 L357 314 L354 278 L348 212 Z',
+  MEDKIT_AYESHA:'M302 0 H656 V592 H194 L194 551 L202 545 L214 535 L241 513 L238 505 L247 489 L254 487 L256 476 L268 476 L301 416 L334 366 L347 344 L345 317 L353 299 L311 242 Z',
 }
 
 function makeWrap(pose:Pose, solo:Path2D | undefined, image:HTMLImageElement, gauze:HTMLImageElement, roll:HTMLImageElement) {
@@ -139,7 +139,7 @@ function makeWrap(pose:Pose, solo:Path2D | undefined, image:HTMLImageElement, ga
 
 export function BandageWrappingAnimation({cast,scene,loop}:{cast:Cast;scene:Treatment;loop:boolean}) {
   const pose=poses[scene]
-  const helper = scene === 'MEDKIT_AHSAN' || scene === 'MEDKIT_AREEBA' ? 'riya' : 'ahsan'
+  const helper = scene === 'MEDKIT_AHSAN' || scene === 'MEDKIT_KIRAN' ? 'ayesha' : 'ahsan'
   const assisted = cast.has(helper)
   const pair=useArtworkTexture('/assets/medkit/'+treatments[scene].toLowerCase()+'.png')
   const roll=useArtworkTexture('/assets/medkit/roll.png')
@@ -151,7 +151,7 @@ export function BandageWrappingAnimation({cast,scene,loop}:{cast:Cast;scene:Trea
   const [hipX,hipY]=pose.seat
   const width=pair.image.width*pose.scale,height=pair.image.height*pose.scale
   const x=1248+hipX*pose.scale, y=706-hipY*pose.scale
-  const floor = scene==='MEDKIT_AREEBA'? 564 : scene==='MEDKIT_HAMZA'? 570 : 563
+  const floor = scene==='MEDKIT_KIRAN'? 564 : scene==='MEDKIT_BAKAR'? 570 : 563
   // The mirrored treatment artwork contains both the patient and the helper.
   const characterAt = (u:number) => !assisted || u > .52 ? treatments[scene].toLowerCase() : helper
   return <group userData={{characterAt}} name={scene} position={[x-width/2,-y-height/2,1.5]} scale={[-1,1,1]}>

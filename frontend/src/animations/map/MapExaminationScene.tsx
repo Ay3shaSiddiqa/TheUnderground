@@ -27,7 +27,7 @@ export function MapExaminationScene({ dimensions, cast }: { dimensions: ImageDim
   return (
     <group name="map-examination-event" position={[0, 0, 3]}>
       <MapLayer name="route" dimensions={dimensions} order={30} />
-      {(['areeba', 'hamza', 'riya', 'ahsan'] as const).map(
+      {(['kiran', 'bakar', 'ayesha', 'ahsan'] as const).map(
         (name, index) =>
           cast.has(name) && <MapLayer key={name} name={name} dimensions={dimensions} order={31 + index} />,
       )}

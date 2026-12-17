@@ -78,7 +78,7 @@ function Catch({loop,image,withCatcher}:{withCatcher:boolean;loop:boolean;image:
     if(previous<squeakAt && time>=squeakAt) {sound('cage');sound('rat')}
     if(time<previous || (time>=.38 && previous<=4.18)) rig.draw(pose)
   }})
-  return <group userData={{characterName:withCatcher?"areeba":undefined}} position={[1080,-690,4]}>
+  return <group userData={{characterName:withCatcher?"kiran":undefined}} position={[1080,-690,4]}>
     <CharacterSprite texture={rig.texture} width={720} height={500} renderOrder={40}/>
   </group>
 }
@@ -97,16 +97,16 @@ export function RatCatcherScene({cast,dimensions}:{cast:Cast; dimensions:ImageDi
     </group>
   }
   return <group name="rat-catcher" position={[-dimensions.width/2,dimensions.height/2,0]}>
-    {cast.has('hamza') && sprite('hamza',459,107,.59,0,566,625,1254,10)}
+    {cast.has('bakar') && sprite('bakar',459,107,.59,0,566,625,1254,10)}
     {cast.has('ahsan') && sprite('ahsan',364,107,.59,630,582,1254,1254,10)}
-    {cast.has('hamza') && sprite('hamza',459+180*.59,107+815*.59,.59,0,0,320,100,30,arms)}
+    {cast.has('bakar') && sprite('bakar',459+180*.59,107+815*.59,.59,0,0,320,100,30,arms)}
     {cast.has('ahsan') && sprite('ahsan',364+180*.59,107+815*.59,.59,570,0,920,100,30,arms)}
-    {([['hamza',650,838,84],['ahsan',913,838,86],['riya',345,905,193],['riya',502,905,83],[null,837,906,82],['areeba',1160,871,62],['areeba',1330,897,65]] as const).map(([owner,x,y,r])=>(!owner || cast.has(owner)) &&
+    {([['bakar',650,838,84],['ahsan',913,838,86],['ayesha',345,905,193],['ayesha',502,905,83],[null,837,906,82],['kiran',1160,871,62],['kiran',1330,897,65]] as const).map(([owner,x,y,r])=>(!owner || cast.has(owner)) &&
       <mesh key={x} position={[x,-y,.5]} scale={[r,9,1]} renderOrder={5}>
         <circleGeometry args={[1,48]}/>
         <meshBasicMaterial color="#200f09" transparent opacity={.43} depthWrite={false}/>
       </mesh>)}
-    {cast.has('riya') && sprite('riya',142,516,.715,0,0,625,562,40)}
-    <Catch key={ratRevision} loop={ratLoop} image={atlas.image} withCatcher={cast.has('areeba')}/>
+    {cast.has('ayesha') && sprite('ayesha',142,516,.715,0,0,625,562,40)}
+    <Catch key={ratRevision} loop={ratLoop} image={atlas.image} withCatcher={cast.has('kiran')}/>
   </group>
 }

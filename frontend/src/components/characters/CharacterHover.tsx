@@ -38,24 +38,24 @@ function visibleCharacter(hits: Intersection[], sample: CanvasRenderingContext2D
 // Upper-body positions as percentages of the contained bunker artwork.
 // These stay fixed even when a character breathes or reaches across the table.
 type Seats = Record<SurvivorId, [number, number]>
-const sitting: Seats = { ahsan: [24, 58], hamza: [39, 49], riya: [55, 57], areeba: [71, 57] }
+const sitting: Seats = { ahsan: [24, 58], bakar: [39, 49], ayesha: [55, 57], kiran: [71, 57] }
 // The mirrored pair shares one sprite on the right stool. Place each label
 // at its own chest, independently of the two observers at the table.
-const treatment: Seats = { ahsan: [76, 61], hamza: [39, 59], riya: [89, 67], areeba: [22, 60] }
+const treatment: Seats = { ahsan: [76, 61], bakar: [39, 59], ayesha: [89, 67], kiran: [22, 60] }
 const positions: Record<BunkerVisualState, Seats> = {
   IDLE_SITTING: sitting,
-  DEHYDRATED_EXHAUSTED: { ahsan: [24, 62], hamza: [39, 57], riya: [55, 61], areeba: [71, 62] },
-  USING_RADIO: { areeba: [24, 55], hamza: [40, 55], ahsan: [56, 55], riya: [72, 55] },
-  USING_MAP: { riya: [24, 57], areeba: [39, 55], hamza: [54, 55], ahsan: [68, 57] },
+  DEHYDRATED_EXHAUSTED: { ahsan: [24, 62], bakar: [39, 57], ayesha: [55, 61], kiran: [71, 62] },
+  USING_RADIO: { kiran: [24, 55], bakar: [40, 55], ahsan: [56, 55], ayesha: [72, 55] },
+  USING_MAP: { ayesha: [24, 57], kiran: [39, 55], bakar: [54, 55], ahsan: [68, 57] },
   ARM_WRESTLING: sitting,
   PLAYING_CARDS: sitting,
   PLAYING_BOARD_GAMES: sitting,
-  RAT_CATCHER: { riya: [24, 69], hamza: [39, 57], ahsan: [55, 57], areeba: [72, 69] },
-  BUG_SPRAY: { areeba: [23, 56], hamza: [39, 55], ahsan: [76, 71], riya: [87, 69] },
+  RAT_CATCHER: { ayesha: [24, 69], bakar: [39, 57], ahsan: [55, 57], kiran: [72, 69] },
+  BUG_SPRAY: { kiran: [23, 56], bakar: [39, 55], ahsan: [76, 71], ayesha: [87, 69] },
   MEDKIT_AHSAN: treatment,
-  MEDKIT_RIYA: { ...treatment, riya: [76, 60], ahsan: [90, 66] },
-  MEDKIT_HAMZA: { ...treatment, riya: [40, 60], hamza: [75, 58], ahsan: [90, 66] },
-  MEDKIT_AREEBA: { ...treatment, ahsan: [38, 61], hamza: [54.5, 59], areeba: [76, 60] },
+  MEDKIT_AYESHA: { ...treatment, ayesha: [76, 60], ahsan: [90, 66] },
+  MEDKIT_BAKAR: { ...treatment, ayesha: [40, 60], bakar: [75, 58], ahsan: [90, 66] },
+  MEDKIT_KIRAN: { ...treatment, ahsan: [38, 61], bakar: [54.5, 59], kiran: [76, 60] },
 }
 
 export function useCharacterHover() {

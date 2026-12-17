@@ -4,7 +4,7 @@ import { AnimationClip, Float32BufferAttribute, MathUtils, Mesh, PlaneGeometry, 
 import type { CharacterName } from '../types/character.types'
 import { curve, useClip } from './playback'
 
-const rhythms={ahsan:4.8,hamza:4.1,riya:4.45,areeba:5.05}
+const rhythms={ahsan:4.8,bakar:4.1,ayesha:4.45,kiran:5.05}
 
 // Only the upper portion moves. Fade to zero above the elbow/table contact
 // and keep the lower-body sprite and its stool registration completely fixed.
@@ -21,7 +21,7 @@ export function IdleBreathing({name,width,height,texture,order,coughing=false,en
       uv.setY(i,1-v)
       const free=1-MathUtils.smoothstep(v,.19,.415)
       lift.push((u-.5)*1.3*free,free*height*.0048,0)
-      drift.push(free*(name==='areeba'?-.9:.85),free*(u-.5)*1.4,0)
+      drift.push(free*(name==='kiran'?-.9:.85),free*(u-.5)*1.4,0)
     }
     g.morphTargetsRelative=true
     g.morphAttributes.position=[new Float32BufferAttribute(lift,3),new Float32BufferAttribute(drift,3)]

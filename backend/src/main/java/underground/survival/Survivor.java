@@ -88,7 +88,7 @@ final class Survivor {
     }
 
     static Survivor from(SurvivorView v) {
-        Survivor s = new Survivor(v.id(), v.name(), v.role());
+        Survivor s = new Survivor(v.id(), SurvivalGame.NAMES.get(v.id()-1), v.role());
 
         s.health = v.health();
         s.hunger = v.hunger();

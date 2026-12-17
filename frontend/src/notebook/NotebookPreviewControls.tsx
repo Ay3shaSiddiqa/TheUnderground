@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { allPreviewEvents, ITEM_NAMES, SURVIVOR_IDS, type ItemId, type SurvivorId } from './model'
+import { allPreviewEvents, ITEM_NAMES, SURVIVOR_IDS, nameFor, type ItemId, type SurvivorId } from './model'
 import { notebookStore, useNotebook } from './service'
 export default function NotebookPreviewControls() {
   const n = useNotebook()
@@ -114,7 +114,7 @@ export default function NotebookPreviewControls() {
         <select value={selectedSurvivor} onChange={(e) => setSelectedSurvivor(e.target.value as SurvivorId)}>
           {SURVIVOR_IDS.map((id) => (
             <option key={id} value={id}>
-              {id}
+              {nameFor(id)}
             </option>
           ))}
         </select>

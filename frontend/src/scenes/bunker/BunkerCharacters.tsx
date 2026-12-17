@@ -31,9 +31,9 @@ export function BunkerCharacters({ dimensions }: { dimensions: ImageDimensions }
     if(person&&(person.exhausted||person.hungry||person.dehydrated||person.tired||person.morale<35))return 'DEHYDRATED_EXHAUSTED' as const
     return statuses.find(s => s.id === name)?.visualState ?? 'IDLE_SITTING'
   }
-  const match=scene==='ARM_WRESTLING' && cast.has('hamza') && cast.has('riya')
-  const riya = characters[2]
-  const riyaExhausted = visualState('riya') === 'DEHYDRATED_EXHAUSTED'
+  const match=scene==='ARM_WRESTLING' && cast.has('bakar') && cast.has('ayesha')
+  const ayesha = characters[2]
+  const ayeshaExhausted = visualState('ayesha') === 'DEHYDRATED_EXHAUSTED'
   return <>
     <CharacterAnimationController />
     {isTreatment(scene) && <MedkitTreatmentScene cast={cast} scene={scene} dimensions={dimensions} />}
@@ -59,8 +59,8 @@ export function BunkerCharacters({ dimensions }: { dimensions: ImageDimensions }
       <CharacterSprite texture={table} width={dimensions.width} height={dimensions.height} renderOrder={20} />
     </group>
     <group name="layer-30-rear-character-foreground-arms" visible={!event}>
-      {!match && !event && present.includes(riya) && !sick.has(riya.name) && !injured.has(riya.name) && <CharacterLayer character={riya} dimensions={dimensions} order={30} suffix="foreground-arms" visualState={visualState('riya')}
-        section={riyaExhausted ? riya.exhausted.foreground : { u0: .28, v0: .426, u1: .91, v1: .478 }} />}
+      {!match && !event && present.includes(ayesha) && !sick.has(ayesha.name) && !injured.has(ayesha.name) && <CharacterLayer character={ayesha} dimensions={dimensions} order={30} suffix="foreground-arms" visualState={visualState('ayesha')}
+        section={ayeshaExhausted ? ayesha.exhausted.foreground : { u0: .28, v0: .426, u1: .91, v1: .478 }} />}
     </group>
     <group name="layer-40-foreground-characters" visible={!event}>
       {!event && present.filter(c => c.depth==='front').map(c => <CharacterLayer key={c.id} character={c} sick={sick.has(c.name)} injured={injured.has(c.name)} dimensions={dimensions} order={40} visualState={visualState(c.name)} />)}

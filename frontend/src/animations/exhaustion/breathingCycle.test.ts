@@ -20,10 +20,10 @@ test('all rhythms inhale, hold, exhale and pause without discontinuities or drif
     }
   }
 })
-test('characters have independent rhythms, with Hamza strongest and Riya most restrained', () => {
+test('characters have independent rhythms, with Bakar strongest and Ayesha most restrained', () => {
   assert.equal(new Set(Object.values(exhaustionConfig).map(c => c.duration)).size, 4)
   assert.equal(new Set(Object.values(exhaustionConfig).map(c => c.phaseOffset)).size, 4)
-  assert.ok(exhaustionConfig.hamza.shoulderIntensity > exhaustionConfig.ahsan.shoulderIntensity)
-  assert.ok(exhaustionConfig.riya.shoulderIntensity < exhaustionConfig.ahsan.shoulderIntensity)
+  assert.ok(exhaustionConfig.bakar.shoulderIntensity > exhaustionConfig.ahsan.shoulderIntensity)
+  assert.ok(exhaustionConfig.ayesha.shoulderIntensity < exhaustionConfig.ahsan.shoulderIntensity)
   assert.equal(new Set(Object.values(exhaustionConfig).map(c => breathingCycle(.5,c).breath.toFixed(4))).size, 4)
 })

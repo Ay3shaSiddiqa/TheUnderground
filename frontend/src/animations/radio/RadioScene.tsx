@@ -8,7 +8,7 @@ import { Group, MathUtils, PlaneGeometry, TextureLoader } from 'three'
 import { CharacterSprite } from '../../components/characters/CharacterSprite'
 import { useArtworkTexture } from '../../hooks/useArtworkTexture'
 
-const assets = ['areeba','hamza','hamza-arms','ahsan','ahsan-arms','riya','riya-hands','case','needle','grip'] as const
+const assets = ['kiran','bakar','bakar-arms','ahsan','ahsan-arms','ayesha','ayesha-hands','case','needle','grip'] as const
 type Asset = typeof assets[number]
 const url = (name: Asset) => '/assets/radio/' + name + '.png'
 assets.forEach(name => useLoader.preload(TextureLoader, url(name)))
@@ -25,12 +25,12 @@ function Sprite({ name, x, y, scale, order }: {
   </group>
 }
 
-const areeba = { x: 228, y: 383, scale: .77 }
-const hamza = { x: 558, y: 396, scale: .70 }
+const kiran = { x: 228, y: 383, scale: .77 }
+const bakar = { x: 558, y: 396, scale: .70 }
 const ahsan = { x: 808, y: 410, scale: .625 }
-const riya = { x: 1027, y: 380, scale: .76 }
-const dialX = areeba.x + (531 - 80) * areeba.scale
-const dialY = areeba.y + 300 * areeba.scale
+const ayesha = { x: 1027, y: 380, scale: .76 }
+const dialX = kiran.x + (531 - 80) * kiran.scale
+const dialY = kiran.y + 300 * kiran.scale
 const radio = { x: dialX - 231 * .389, y: dialY - 394 * .389, scale: .389 }
 
 const tuning=channels('Find station',4.25,{
@@ -79,7 +79,7 @@ function Tuning({hand}:{hand:boolean}) {
     <group ref={needle} name="radio-frequency">
       <Sprite name="needle" x={radio.x + 321*radio.scale} y={radio.y + 247*radio.scale} scale={radio.scale} order={36}/>
     </group>
-    {hand && <mesh userData={{characterName:'areeba'}} name="radio-tuning-hand" geometry={rig.geometry} position={[dialX,-dialY,4]} scale={areeba.scale} renderOrder={40}>
+    {hand && <mesh userData={{characterName:'kiran'}} name="radio-tuning-hand" geometry={rig.geometry} position={[dialX,-dialY,4]} scale={kiran.scale} renderOrder={40}>
       <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} alphaTest={.1}/>
     </mesh>}
   </>
@@ -87,19 +87,19 @@ function Tuning({hand}:{hand:boolean}) {
 
 export function RadioScene({cast}:{cast:Cast}) {
   return <group name="radio-event" position={[-835,470.5,0]}>
-    {([['areeba',374,841,70],['hamza',677,809,87],['ahsan',927,809,86],['riya',1153,836,66],[null,589,648,98]] as const).map(([owner,x,y,r]) => (!owner || cast.has(owner)) &&
+    {([['kiran',374,841,70],['bakar',677,809,87],['ahsan',927,809,86],['ayesha',1153,836,66],[null,589,648,98]] as const).map(([owner,x,y,r]) => (!owner || cast.has(owner)) &&
       <mesh key={x} position={[x,-y,1]} scale={[r,5,1]} renderOrder={y===648 ? 32 : 5}>
         <circleGeometry args={[1,32]}/>
         <meshBasicMaterial color="#291b13" opacity={.38} transparent depthWrite={false} toneMapped={false}/>
       </mesh>)}
-    {cast.has('hamza') && <Sprite name="hamza" {...hamza} order={10}/>}
+    {cast.has('bakar') && <Sprite name="bakar" {...bakar} order={10}/>}
     {cast.has('ahsan') && <Sprite name="ahsan" {...ahsan} order={10}/>}
-    {cast.has('areeba') && <Sprite name="areeba" {...areeba} order={15}/>}
-    {cast.has('riya') && <Sprite name="riya" {...riya} order={15}/>}
-    {cast.has('hamza') && <Sprite name="hamza-arms" {...hamza} order={30}/>}
+    {cast.has('kiran') && <Sprite name="kiran" {...kiran} order={15}/>}
+    {cast.has('ayesha') && <Sprite name="ayesha" {...ayesha} order={15}/>}
+    {cast.has('bakar') && <Sprite name="bakar-arms" {...bakar} order={30}/>}
     {cast.has('ahsan') && <Sprite name="ahsan-arms" {...ahsan} order={30}/>}
-    {cast.has('riya') && <Sprite name="riya-hands" {...riya} order={31}/>}
+    {cast.has('ayesha') && <Sprite name="ayesha-hands" {...ayesha} order={31}/>}
     <Sprite name="case" {...radio} order={35}/>
-    <Tuning hand={cast.has('areeba')}/>
+    <Tuning hand={cast.has('kiran')}/>
   </group>
 }

@@ -256,7 +256,7 @@ function Actors({ state, paused, focus }: { state: Opening; paused: boolean; foc
     rig.arm.forEach((node, i) => node.quaternion.copy(rig.base[i]))
     rig.actions.forEach((a, i) => a.setEffectiveWeight(T.MathUtils.lerp(a.weight, weights[i], mix)))
     rig.mixer.update(dt)
-    // Riya's source pose already folds both forearms. Keep her watch and
+    // Ayesha's source pose already folds both forearms. Keep her watch and
     // hands close to the torso instead of doubling that bend.
     if (actor === 3) {
       for (const side of ['Left', 'Right']) {

@@ -33,25 +33,25 @@ test('warnings start after two full days without water and three without food', 
 test('water and food reset independently for each survivor, including on the last safe day', async () => {
   for (let i = 0; i < 4; i++) await finish()
   store.selectRation('ahsan', 'water')
-  store.selectRation('hamza', 'food')
-  store.selectRation('riya', 'water')
+  store.selectRation('bakar', 'food')
+  store.selectRation('ayesha', 'water')
   await finish()
-  const [ahsan, hamza, riya] = state().survivors
+  const [ahsan, bakar, ayesha] = state().survivors
   assert.deepEqual([ahsan.alive, ahsan.daysWithoutWater, ahsan.hungry], [true, 0, true])
-  assert.equal(hamza.alive, false)
-  assert.equal(hamza.daysWithoutWater, 5)
-  assert.match(state().diary[0].paragraphs.join(' '), /Hamza died of dehydration/)
-  assert.equal(riya.alive, true)
-  store.selectRation('hamza', 'water')
-  assert.equal(state().pendingRations.hamza.water, false)
+  assert.equal(bakar.alive, false)
+  assert.equal(bakar.daysWithoutWater, 5)
+  assert.match(state().diary[0].paragraphs.join(' '), /Bakar died of dehydration/)
+  assert.equal(ayesha.alive, true)
+  store.selectRation('bakar', 'water')
+  assert.equal(state().pendingRations.bakar.water, false)
   store.selectRation('ahsan', 'food')
   await finish()
   const [fed, dead, starved] = state().survivors
   assert.deepEqual([fed.alive, fed.daysWithoutFood, fed.daysWithoutWater, fed.hungry], [true, 0, 1, false])
-  assert.deepEqual(dead, hamza)
+  assert.deepEqual(dead, bakar)
   assert.equal(starved.daysWithoutFood, 6)
   assert.equal(starved.alive, false)
-  assert.match(state().diary[0].paragraphs.join(' '), /Riya died of starvation/)
+  assert.match(state().diary[0].paragraphs.join(' '), /Ayesha died of starvation/)
   assert.equal(state().inventory[1], initial.inventory[1] - 2)
   assert.equal(state().inventory[2], initial.inventory[2] - 2)
 })
@@ -65,9 +65,9 @@ test('five missed water rations end the game if nobody survived', async () => {
 })
 
 test('games can be played without their usual featured player', async () => {
-  store.condition('hamza', 'alive', false)
-  store.condition('riya', 'alive', false)
-  store.condition('areeba', 'away', true)
+  store.condition('bakar', 'alive', false)
+  store.condition('ayesha', 'alive', false)
+  store.condition('kiran', 'away', true)
   for (const [id, animation] of [
     ['event-7', 'PLAYING_BOARD_GAMES'],
     ['event-8', 'PLAYING_CARDS'],
@@ -77,7 +77,7 @@ test('games can be played without their usual featured player', async () => {
     const result = await store.confirmEvent()
     assert.equal(result.accepted, true)
     assert.equal(result.animation, animation)
-    assert.doesNotMatch(result.message, /Riya|Hamza|Areeba/)
+    assert.doesNotMatch(result.message, /Ayesha|Bakar|Kiran/)
   }
 })
 
@@ -98,8 +98,8 @@ test('consumption removes empty supplies and restocking restores them', async ()
   store.condition('ahsan', 'injured', true)
   assert.equal(await store.treat('ahsan'), true)
   assert.equal(props().medkit, false)
-  store.selectRation('hamza', 'food')
-  store.selectRation('hamza', 'water')
+  store.selectRation('bakar', 'food')
+  store.selectRation('bakar', 'water')
   await finish()
   assert.equal(props().cans, 0)
   assert.equal(props().bottles, 0)
@@ -126,15 +126,15 @@ test('equipment follows stock and disappears from its shelf while in use', () =>
 
 test('the last death preserves earlier memorial dates and restarting clears the run', async () => {
   for (let day = 1; day <= 5; day++) {
-    if (day === 4) store.selectRation('riya', 'water')
+    if (day === 4) store.selectRation('ayesha', 'water')
     await finish()
   }
   assert.equal(state().ending, undefined)
-  assert.equal(state().survivors.find((s) => s.id === 'riya')?.alive, true)
+  assert.equal(state().survivors.find((s) => s.id === 'ayesha')?.alive, true)
   await finish()
   assert.ok(state().ending)
   for (const survivor of state().survivors) {
-    assert.equal(survivor.deathDay, survivor.id === 'riya' ? 6 : 5)
+    assert.equal(survivor.deathDay, survivor.id === 'ayesha' ? 6 : 5)
   }
   store.restart()
   assert.deepEqual(state(), { ...initial, schedule: state().schedule })

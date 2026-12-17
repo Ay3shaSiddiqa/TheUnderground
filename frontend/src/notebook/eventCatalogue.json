@@ -29,7 +29,7 @@
   {
     "id": 2,
     "title": "Rat raid",
-    "narrative": "Something has been working a night shift in the cupboard. The evidence is a chewed wrapper and a very smug-looking rat. Riya thinks the cage is worth trying. Areeba has already picked up the catcher.",
+    "narrative": "Something has been working a night shift in the cupboard. The evidence is a chewed wrapper and a very smug-looking rat. Ayesha thinks the cage is worth trying. Kiran has already picked up the catcher.",
     "choices": [
       {
         "id": "a",
@@ -80,7 +80,7 @@
   {
     "id": 7,
     "title": "Cabin fever",
-    "narrative": "We have counted the rivets, named the stains on the ceiling and argued about which fly is faster. Hamza suggests a board game before we start giving the furniture names.",
+    "narrative": "We have counted the rivets, named the stains on the ceiling and argued about which fly is faster. Bakar suggests a board game before we start giving the furniture names.",
     "choices": [
       {
         "id": "a",
@@ -136,7 +136,7 @@
       {
         "id": "a",
         "label": "Play cards together",
-        "result": "Riya drew a card and everyone briefly forgot the argument. A small victory.",
+        "result": "Ayesha drew a card and everyone briefly forgot the argument. A small victory.",
         "itemId": 15,
         "morale": 12
       },
@@ -314,7 +314,7 @@
   {
     "id": 13,
     "title": "Radio trouble",
-    "narrative": "The radio has decided to communicate exclusively in crackles. Areeba suspects the tuning is off. We should inspect it before the next useful broadcast passes us by.",
+    "narrative": "The radio has decided to communicate exclusively in crackles. Kiran suspects the tuning is off. We should inspect it before the next useful broadcast passes us by.",
     "choices": [
       {
         "id": "a",
@@ -878,12 +878,12 @@
   {
     "id": 36,
     "title": "Best of three",
-    "narrative": "Hamza says opening all those tins has made him stronger. Riya rolled up her sleeve and asked him to prove it. Clear the table for an arm wrestling match?",
+    "narrative": "Bakar says opening all those tins has made him stronger. Ayesha rolled up her sleeve and asked him to prove it. Clear the table for an arm wrestling match?",
     "choices": [
       {
         "id": "a",
         "label": "Clear the table",
-        "result": "Riya won. Hamza has requested a rematch against a tin.",
+        "result": "Ayesha won. Bakar has requested a rematch against a tin.",
         "morale": 6
       },
       {

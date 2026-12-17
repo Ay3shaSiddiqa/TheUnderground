@@ -91,7 +91,7 @@ const makeDiary = (day: number, survivors: Survivor[], deaths: string[] = []): D
             'The hatch slammed shut just as the world above us stopped sounding familiar.',
             'We counted the supplies, checked who made it downstairs, and decided that the first order of business was finding somewhere to sit.',
             'The cupboard looks bigger than it did upstairs. Unfortunately, that does not make it fuller.',
-            'Ahsan insists we should organize everything. Hamza insists he should supervise. Neither has actually moved yet.',
+            'Ahsan insists we should organize everything. Bakar insists he should supervise. Neither has actually moved yet.',
           ]
         : [
             `Day ${day} began with the familiar hum of the ventilation fan. We checked the cupboard before deciding what to do next.`,
@@ -139,7 +139,12 @@ function fresh(seed?: number): NotebookSnapshot {
 function restore(): NotebookSnapshot {
   if (typeof window !== 'undefined') {
     try {
-      const saved = JSON.parse(window.localStorage.getItem(saveKey) ?? 'null')
+      // Preview snapshots also use the original names as object keys and animation IDs.
+      const raw = window.localStorage.getItem(saveKey) ?? 'null'
+      const saved = JSON.parse(raw
+        .replaceAll('hamza', 'bakar').replaceAll('Hamza', 'Bakar').replaceAll('HAMZA', 'BAKAR')
+        .replaceAll('riya', 'ayesha').replaceAll('Riya', 'Ayesha').replaceAll('RIYA', 'AYESHA')
+        .replaceAll('areeba', 'kiran').replaceAll('Areeba', 'Kiran').replaceAll('AREEBA', 'KIRAN'))
       if (saved?.schedule && Array.isArray(saved.events) && Array.isArray(saved.survivors))
         return { ...saved, busy: false }
     } catch {

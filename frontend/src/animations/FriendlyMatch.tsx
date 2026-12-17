@@ -12,7 +12,7 @@ function Pose({ frame, height }: { frame: number; height: number }) {
   const texture = useArtworkTexture('/assets/house/match-' + frame + '.webp')
   const width = (height * texture.image.width) / texture.image.height
   return (
-    <group visible={frame === 0} userData={{ characterAt: (x: number) => (x < 0.5 ? 'hamza' : 'riya') }}>
+    <group visible={frame === 0} userData={{ characterAt: (x: number) => (x < 0.5 ? 'bakar' : 'ayesha') }}>
       <CharacterSprite texture={texture} width={width} height={height} renderOrder={10} />
       <CharacterSprite
         texture={texture}

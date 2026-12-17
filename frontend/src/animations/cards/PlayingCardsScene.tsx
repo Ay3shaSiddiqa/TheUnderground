@@ -23,9 +23,9 @@ function makeLayers(image:HTMLImageElement) {
     c.drawImage(image,0,0)
     return canvas
   }
-  const riya=crop(650,0,600,620)
+  const ayesha=crop(650,0,600,620)
   // Reconstruct the small area of denim behind the animated forearm.
-  const c=riya.getContext('2d')!
+  const c=ayesha.getContext('2d')!
   c.setTransform(1,0,0,1,-650,0)
   const jacket=c.createLinearGradient(830,308,904,358)
   jacket.addColorStop(0,'#131521')
@@ -33,11 +33,11 @@ function makeLayers(image:HTMLImageElement) {
   c.fillStyle=jacket
   c.fill(new Path2D('M828 309 Q839 279 877 294 L887 339 L905 346 L905 366 L849 366Z'))
   return {
-    riya:texture(riya),
-    hamza:texture(crop(0,0,600,626)),
+    ayesha:texture(ayesha),
+    bakar:texture(crop(0,0,600,626)),
     elbows:texture(crop(180,300,300,60,'M183 300 H476 L463 355 L413 356 L383 333 L271 337 L224 356 L195 347Z')),
     ahsan:texture(crop(0,627,600,627)),
-    areeba:texture(crop(650,627,600,627)),
+    kiran:texture(crop(650,627,600,627)),
     left:texture(crop(245,840,250,133,'M248 840 H490 L445 950 L395 958 L366 944 L292 970 L265 965Z')),
     right:texture(crop(806,846,188,128,'M807 846 H990 L987 958 L960 970 L914 952 L890 937 L873 961 L820 958Z')),
     table:tabletop()
@@ -57,18 +57,18 @@ export function PlayingCardsScene({cast,dimensions}:{cast:Cast; dimensions:Image
   const art=useMemo(()=>makeLayers(atlas.image),[atlas])
   useEffect(()=>()=>Object.values(art).forEach(map=>map.dispose()),[art])
   return <group name="playing-cards" position={[-dimensions.width/2,dimensions.height/2,0]}>
-    {([['ahsan',395,865],['hamza',650,813],['riya',922,808],['areeba',1190,866]] as const).map(([owner,x,y])=>cast.has(owner) &&
+    {([['ahsan',395,865],['bakar',650,813],['ayesha',922,808],['kiran',1190,866]] as const).map(([owner,x,y])=>cast.has(owner) &&
       <mesh key={x} position={[x,-y,.4]} scale={[78,7,1]} renderOrder={4}>
         <circleGeometry args={[1,32]}/>
         <meshBasicMaterial color="#29130c" transparent opacity={.4} depthWrite={false}/>
       </mesh>)}
-    {cast.has('hamza') && layer('hamza',art.hamza,429,390,.68,10)}
-    {cast.has('hamza') && layer('hamza',art.elbows,429+180*.68,390+300*.68,.68,30)}
-    {cast.has('riya') && layer('riya',art.riya,297+650*.68,392,.68,10)}
+    {cast.has('bakar') && layer('bakar',art.bakar,429,390,.68,10)}
+    {cast.has('bakar') && layer('bakar',art.elbows,429+180*.68,390+300*.68,.68,30)}
+    {cast.has('ayesha') && layer('ayesha',art.ayesha,297+650*.68,392,.68,10)}
     {cast.has('ahsan') && layer('ahsan',art.ahsan,144,392,.77,15)}
     {cast.has('ahsan') && layer('ahsan',art.left,144+245*.77,392+213*.77,.77,30)}
-    {cast.has('areeba') && layer('areeba',art.areeba,997,392,.77,15)}
-    {cast.has('areeba') && layer('areeba',art.right,997+156*.77,392+219*.77,.77,30)}
+    {cast.has('kiran') && layer('kiran',art.kiran,997,392,.77,15)}
+    {cast.has('kiran') && layer('kiran',art.right,997+156*.77,392+219*.77,.77,30)}
     {layer(undefined,art.table,655,605,1/3,32)}
     <CardPickupAnimation key={cardRevision} loop={cardLoop} cast={cast}/>
   </group>

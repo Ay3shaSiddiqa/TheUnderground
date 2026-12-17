@@ -9,8 +9,8 @@ import { breathingCycle, smoothStep } from './breathingCycle'
 import { exhaustionPlayback } from '../../state/characterStore'
 
 const full = { u0: 0, v0: 0, u1: 1, v1: 1 }
-/** Riya folds down onto the existing table; the pelvis and original lower-body fit stay fixed. */
-export const restingFold = (character: CharacterDefinition, v: number) => character.name === 'riya' ? .075 * (1 - smoothStep(.426, .57, v)) : 0
+/** Ayesha folds down onto the existing table; the pelvis and original lower-body fit stay fixed. */
+export const restingFold = (character: CharacterDefinition, v: number) => character.name === 'ayesha' ? .075 * (1 - smoothStep(.426, .57, v)) : 0
 
 export function ExhaustionAnimation({ character, texture, width, height, section = full, order }: {
   character: CharacterDefinition; texture: Texture; width: number; height: number; section?: SpriteSection; order: number
@@ -23,9 +23,9 @@ export function ExhaustionAnimation({ character, texture, width, height, section
     const weights = new Float32Array(position.count * 5)
     for (let i = 0; i < position.count; i++) {
       const u = u0 + uv.getX(i) * (u1-u0)
-      // Follow the underside of Riya's crossed wrists where the shirt is visible.
+      // Follow the underside of Ayesha's crossed wrists where the shirt is visible.
       // Use the same coordinate for sampling and placement to preserve proportions.
-      const wrist = character.name === 'riya' && section !== full
+      const wrist = character.name === 'ayesha' && section !== full
         ? .014 * Math.max(0, 1 - Math.abs(u - .55) / .19) : 0
       const v = v0 + (1 - uv.getY(i)) * (v1 - wrist - v0)
       uv.setXY(i, u, 1-v)
@@ -38,8 +38,8 @@ export function ExhaustionAnimation({ character, texture, width, height, section
       const upper = 1-smoothStep(.48, .57, v)
       const head = (1-smoothStep(.39, .49, v))*upper
       const chest = Math.exp(-(((u-.49)/.30)**2 + ((v-.43)/.12)**2))*upper
-      // Riya's forearms and their contact line are pinned; only her back/head breathe.
-      const contact = character.name === 'riya' ? 1-smoothStep(.29, .35, v) : 1
+      // Ayesha's forearms and their contact line are pinned; only her back/head breathe.
+      const contact = character.name === 'ayesha' ? 1-smoothStep(.29, .35, v) : 1
       const mouth = character.exhausted.mouth
       const mouthFalloff = Math.exp(-(((u-mouth.u)/.042)**2 + ((v-mouth.v)/.027)**2)*2)
       weights.set([

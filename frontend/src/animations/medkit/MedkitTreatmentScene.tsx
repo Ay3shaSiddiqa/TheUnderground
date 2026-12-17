@@ -15,23 +15,23 @@ files.forEach(file => useLoader.preload(TextureLoader, '/assets/medkit/'+file+'.
 function Artwork({ file, x, y, scale, order }: {file:string; x:number; y:number; scale:number; order:number}) {
   const texture = useArtworkTexture('/assets/'+file+'.png')
   const width = texture.image.width*scale, height = texture.image.height*scale
-  return <group userData={{characterName:file==="medkit/watcher"?"riya":file.startsWith("radio/ahsan")?"ahsan":undefined}} position={[x+width/2,-y-height/2,order/10]}>
+  return <group userData={{characterName:file==="medkit/watcher"?"ayesha":file.startsWith("radio/ahsan")?"ahsan":undefined}} position={[x+width/2,-y-height/2,order/10]}>
     <CharacterSprite texture={texture} width={width} height={height} renderOrder={order}/>
   </group>
 }
 
 export function MedkitTreatmentScene({cast,scene,dimensions}: {cast:Cast; scene:Treatment; dimensions:ImageDimensions}) {
   const { treatmentRevision, treatmentLoop } = useCharacterState()
-  const treatingAreeba = scene === 'MEDKIT_AREEBA'
-  const kitX = treatingAreeba ? 984 : 836
+  const treatingKiran = scene === 'MEDKIT_KIRAN'
+  const kitX = treatingKiran ? 984 : 836
   return <group name="medkit-treatment">
-    {!treatingAreeba && cast.has('areeba') && <BunkerEventSprite name="areeba" dimensions={dimensions} order={15}/>}
-    {scene !== 'MEDKIT_HAMZA' && cast.has('hamza') && <group position={[treatingAreeba ? 262 : 0,0,0]}>
-      <BunkerEventSprite name="hamza" dimensions={dimensions} scale={1.25} order={10}/>
+    {!treatingKiran && cast.has('kiran') && <BunkerEventSprite name="kiran" dimensions={dimensions} order={15}/>}
+    {scene !== 'MEDKIT_BAKAR' && cast.has('bakar') && <group position={[treatingKiran ? 262 : 0,0,0]}>
+      <BunkerEventSprite name="bakar" dimensions={dimensions} scale={1.25} order={10}/>
     </group>}
     <group position={[-dimensions.width/2,dimensions.height/2,0]}>
-      {scene === 'MEDKIT_HAMZA' && cast.has('riya') && <Artwork file="medkit/watcher" x={518} y={422} scale={.60} order={10}/>}
-      {treatingAreeba && cast.has('ahsan') && <group position={[755,0,0]} scale={[-1,1,1]}>
+      {scene === 'MEDKIT_BAKAR' && cast.has('ayesha') && <Artwork file="medkit/watcher" x={518} y={422} scale={.60} order={10}/>}
+      {treatingKiran && cast.has('ahsan') && <group position={[755,0,0]} scale={[-1,1,1]}>
         <Artwork file="radio/ahsan" x={0} y={410} scale={.625} order={10}/>
         <Artwork file="radio/ahsan-arms" x={0} y={410} scale={.625} order={30}/>
       </group>}

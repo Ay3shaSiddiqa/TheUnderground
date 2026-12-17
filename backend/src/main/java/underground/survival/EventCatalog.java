@@ -198,7 +198,7 @@ final class EventCatalog {
                 8, 30, 0, false,
                 c("Listen for news", 7, 0, 0, 0, 8, 0, 0, 0, "TUNING_RADIO"),
                 ignore(0, 0, 0, 0)),
-        e(36, "Best of three", "Riya challenges Hamza to an arm wrestling match.",
+        e(36, "Best of three", "Ayesha challenges Bakar to an arm wrestling match.",
                 2, 29, 12, false,
                 c("Clear the table", 0, 0, 0, 0, 6, 0, 0, 0, "ARM_WRESTLING"),
                 ignore(0, 0, 0, 0))

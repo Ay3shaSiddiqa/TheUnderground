@@ -85,7 +85,7 @@ export function scheduleDay(state: NotebookSnapshot) {
       case 5:
         return vulnerable.length && !pending(34) ? 12 * danger : 0
       case 36:
-        return here.filter(s=>(s.id==='hamza'||s.id==='riya')&&!vulnerable.includes(s)).length===2?w*3:0
+        return here.filter(s=>(s.id==='bakar'||s.id==='ayesha')&&!vulnerable.includes(s)).length===2?w*3:0
       case 7:
       case 18:
         return players >= 2 && stock[id === 7 ? 9 : 15] ? w * 3 : 0
