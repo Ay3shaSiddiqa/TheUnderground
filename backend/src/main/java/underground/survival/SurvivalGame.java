@@ -160,7 +160,7 @@ public final class SurvivalGame {
         gear = ItemRules.quantities(gear);
         checkDay(day);
         var s = roster.find(id);
-        if (s.away || s.sick || s.injured || EventScheduler.exhausted(s) || returnDay != 0 || day>=30)
+        if (s.away || s.sick || s.injured || returnDay != 0 || day>=30)
             throw new IllegalArgumentException("Explorer unavailable");
         if(Arrays.stream(gear).sum()>1)throw new IllegalArgumentException("Choose one expedition item");
         int slots = 0;
@@ -170,7 +170,7 @@ public final class SurvivalGame {
         }
         if (slots > (gear[13]==1 ? 8:4)) throw new IllegalArgumentException("Bag full");
         for (int i=1;i<=15;i++) if (gear[i]>0) inventory.take(i,1);
-        s.away = true;
+        s.startExpedition();
         returnDay = day;
         ticket = new ExpeditionTicket(id, s.health, Arrays.stream(gear).boxed().toList());
         return ticket;
@@ -222,10 +222,10 @@ public final class SurvivalGame {
     public synchronized void depart(int survivorId, int expectedReturn) {
         checkDay(day);
         var s = roster.find(survivorId);
-        if (returnDay != 0 || expectedReturn <= day || s.sick || s.injured || EventScheduler.exhausted(s)
+        if (returnDay != 0 || expectedReturn <= day || s.sick || s.injured
                 || scheduler.next() != 0 || roster.active().length < 2)
             throw new IllegalStateException("Cannot depart");
-        s.away = true;
+        s.startExpedition();
         returnDay = expectedReturn;
     }
 

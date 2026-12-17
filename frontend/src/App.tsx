@@ -18,9 +18,7 @@ function MenuHand() {
     const move = (event: PointerEvent) => {
       if (event.pointerType === 'touch' || !image.naturalWidth) return hide()
       const { clientX: x, clientY: y } = event
-      const flipX = x + image.naturalWidth - 2 > window.innerWidth
-      const flipY = y + image.naturalHeight - 2 > window.innerHeight
-      image.style.transform = `translate3d(${x - 2}px, ${y - 2}px, 0) scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1})`
+      image.style.transform = `translate3d(${x - 2}px, ${y - 2}px, 0)`
       root.classList.add('menu-hand-active')
     }
     window.addEventListener('pointermove', move, true)

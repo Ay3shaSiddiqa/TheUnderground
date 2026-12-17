@@ -172,6 +172,33 @@ public final class CampaignChecks {
         assert g.view().stock().getFirst().quantity()==6;
         System.out.println("Juniper readiness, restore, capacity, pickup, deposit and Day 1 passed");
     }
+    private static void exhaustedExplorer() {
+        for(boolean grid:new boolean[]{false,true}){
+            act("new","layout","grid","seed","23");
+            act("exit");
+            for(int day=1;day<=3;day++){
+                for(var e:g.view().events())
+                    act("decide","day",""+day,"id",""+e.id(),"choice","1");
+                act("next","day",""+day);
+            }
+            var before=g.view().people().getFirst();
+            assert before.exhausted() && before.health()<100 && !before.sick() && !before.injured() : before;
+            act("leave","id","1","layout",grid?"grid":"3d");
+            assert (grid?g.view().trip().health():house().mission().health())==100;
+            var away=g.view().people().getFirst();
+            assert away.health()==100 && away.away();
+            assert away.daysWithoutFood()==3 && away.daysWithoutWater()==3;
+            assert away.hunger()==before.hunger() && away.thirst()==before.thirst();
+            if(!grid){
+                act("ready");
+                time+=1000;
+                act("deposit");
+                var returned=g.view().people().getFirst();
+                assert returned.health()==98 && returned.injured();
+            }
+        }
+    }
+
     private static void ruinsTrip() throws Exception {
         for(int actor=1;actor<=4;actor++){
             act("new","layout","grid","seed","12");
@@ -287,6 +314,7 @@ public final class CampaignChecks {
         assert timed.pollDue(2)==null && timed.pollDue(3).eventId()==2 && timed.pollDue(3).eventId()==3;
         infestations();
         juniper();
+        exhaustedExplorer();
         ruinsTrip();
         rescue(42);
         transfer(true);

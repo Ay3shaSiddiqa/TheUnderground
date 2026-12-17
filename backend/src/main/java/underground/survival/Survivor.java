@@ -39,6 +39,12 @@ final class Survivor {
         cause = reason;
     }
 
+    void startExpedition() {
+        // Restore HP only after departure is validated. Ration history still counts in the bunker.
+        health = 100;
+        away = true;
+    }
+
     void daily(int day) {
         if (!alive || away) return;
 

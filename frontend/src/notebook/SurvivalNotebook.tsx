@@ -269,7 +269,7 @@ function ExpeditionPage() {
   const explorer = n.survivors.find((s) => s.id === trip.survivorId)
   const review = explorer && (
     <p className="nb-small-note">
-      {explorer.name} · Health {explorer.health ?? 100}/100 · {explorer.daysWithoutFood}d without food ·{' '}
+      {explorer.name} · Starting health 100/100 · {explorer.daysWithoutFood}d without food ·{' '}
       {explorer.daysWithoutWater}d without water · {explorer.exhausted ? 'Exhausted' : 'Rested'}
     </p>
   )
@@ -325,13 +325,13 @@ function ExpeditionPage() {
                 id={id}
                 selected={trip.survivorId === id}
                 onClick={() => notebookStore.explorer(id)}
-                disabled={s.injured || s.sick || s.exhausted}
+                disabled={s.injured || s.sick}
               />
             )
           })}
         </div>
         {review ?? (
-          <p className="nb-small-note">Injured, sick, exhausted and absent survivors must stay behind.</p>
+          <p className="nb-small-note">Exhausted survivors can go. Sick, injured or absent survivors cannot.</p>
         )}
       </div>
     )

@@ -234,10 +234,10 @@ public final class Campaign implements Serializable {
                     if (!id.isBlank()) gear[Item.byId(Integer.parseInt(id)).id]++;
                 }
                 int id=number(args,"id");
-                game.beginExpedition(id,gear);
+                var ticket=game.beginExpedition(id,gear);
                 tripsStarted++;
                 ruins.advance(day);
-                int health = save.survivors().get(id-1).health();
+                int health = ticket.health();
                 if ("grid".equals(args.get("layout"))) trip=new Exploration(ruins,false,id,health,gear);
                 else opening=new Scavenge(save.seed(),day,id,health,gear);
                 lastTrip=day;
