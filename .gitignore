@@ -1,11 +1,17 @@
+# Keep only the two application directories and this file at the root.
+/*
+!/.gitignore
+!/backend/
+!/frontend/
+
 node_modules/
 frontend/dist/
 *.tsbuildinfo
 .DS_Store
 __pycache__/
-
-# Playwright raw recordings; retain the named verification video.
-verification/**/page@*.webm
+.env
+.env.*
+!.env.example
 
 # Java compiler and IDE outputs
 backend/**/target/

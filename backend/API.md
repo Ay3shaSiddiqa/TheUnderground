@@ -1,6 +1,6 @@
 # Local campaign service
 
-Run from the repository root with JDK 21+ and Node 22.12+ (tested on JDK 25 targeting 21, Node 24). `npm run dev` starts both processes, `npm run api` starts just Java. Use a single browser hostname, since localhost and 127.0.0.1 have separate cookies. The Vite dev and preview servers proxy /api to 127.0.0.1 on port 8787. A static host alone cannot run the campaign.
+Run from the `frontend` directory after `npm ci` with JDK 21+ and Node 22.12+ (tested on JDK 25 targeting 21, Node 24). `npm run dev` starts both processes, `npm run api` starts just Java. Use a single browser hostname, since localhost and 127.0.0.1 have separate cookies. The Vite dev and preview servers proxy /api to 127.0.0.1 on port 8787. A static host alone cannot run the campaign.
 
 ## Wire contract
 

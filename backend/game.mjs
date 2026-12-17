@@ -1,7 +1,8 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { readdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir, homedir } from 'node:os'
-import { join } from 'node:path'
+import { createRequire } from 'node:module'
+import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 const sources = ['backend/src/main/java']
@@ -45,13 +46,16 @@ if (test) {
   ])
     run('java', ['-ea', '-cp', dir, 'underground.' + name])
 } else {
+  const apiOnly = process.argv.includes('--api')
+  const frontend = createRequire(new URL('../frontend/package.json', import.meta.url))
+  const vite = apiOnly ? null : join(dirname(frontend.resolve('vite/package.json')), 'bin/vite.js')
   const server = spawn(jdk + 'java', ['-cp', dir, 'underground.server.GameServer'], { stdio: 'inherit' })
   const children = [server]
-  if (!process.argv.includes('--api'))
+  if (vite)
     children.push(
       spawn(
         process.execPath,
-        ['../node_modules/vite/bin/vite.js', ...(process.argv.includes('--preview') ? ['preview'] : [])],
+        [vite, ...(process.argv.includes('--preview') ? ['preview'] : [])],
         { cwd: 'frontend', stdio: 'inherit' },
       ),
     )

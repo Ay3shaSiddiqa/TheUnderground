@@ -51,7 +51,7 @@ A seed reproduces a run within its own runtime.
 
 ## Reproduce the checks
 
-From the repository root run `npm run test:java`, `npm test` and `npm run build`.
+From `frontend` run `npm run test:java`, `npm test` and `npm run build`.
 
 The Java harness uses 500 seeded runs. It tries expeditions every five days,
 varies return delays and supplies, and makes the first choice when affordable
