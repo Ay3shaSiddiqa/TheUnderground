@@ -1,6 +1,7 @@
-# Keep only the two application directories and this file at the root.
+# Keep the game and its GitHub README at the root.
 /*
 !/.gitignore
+!/README.md
 !/backend/
 !/frontend/
 
