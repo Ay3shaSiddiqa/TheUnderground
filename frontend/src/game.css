@@ -130,6 +130,35 @@
   font: bold 3.1vmin serif;
   text-shadow: 0 2px 3px black;
 }
+.victory {
+  width: min(100vw, calc(100dvh * 1672 / 941));
+  aspect-ratio: 1672 / 941;
+}
+.victory button {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+}
+.victory img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.victory span {
+  position: absolute;
+  left: 50%;
+  bottom: 1.1cqw;
+  transform: translateX(-50%);
+  font-size: 2.35cqw;
+  color: #ffedba;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .14em #251409;
+  text-shadow: 0 .07em .08em #190d06;
+}
+.victory button:is(:hover, :focus-visible) span {
+  color: #ffce48;
+}
 .dawn {
   background-image:
     linear-gradient(90deg, #0f0805ee 0%, #150600c9 38%, #20100200 75%), url('/assets/house/dawn.webp');

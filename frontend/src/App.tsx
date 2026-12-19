@@ -39,6 +39,16 @@ function Results() {
   const living = n.survivors.filter((s) => s.alive),
     rescued = n.ending !== 'FORGOTTEN'
   const [history, show] = useState(false)
+  const [details, setDetails] = useState(false)
+  if (rescued && !details)
+    return (
+      <main className="stage victory">
+        <button onClick={() => setDetails(true)} aria-label="View results">
+          <img src="/assets/house/victory.png" alt="Not dead by dinner! 30 days survived" />
+          <span>View results ›</span>
+        </button>
+      </main>
+    )
   return (
     <main className={'stage dawn ' + (rescued ? '' : 'forgotten')}>
       <div className="results">
@@ -63,6 +73,7 @@ function Results() {
               In memory of {s.name} · Day {s.deathDay} · {s.cause}
             </div>
           ))}
+        {rescued && <button onClick={() => setDetails(false)}>Back</button>}
         <button onClick={() => show(true)}>Survival log</button>{' '}
         <button onClick={() => location.assign('/')}>Main menu</button>
       </div>
@@ -93,7 +104,7 @@ function Results() {
 function Below() {
   const n = useNotebook()
   if (n.survivors.length && n.survivors.every((s) => !s.alive)) return <GameOver />
-  if (n.ending) return <Results />
+  if (n.ending) return <Results key={n.ending} />
   return <Bunker />
 }
 function Settings({ resume }: { resume: () => void }) {
